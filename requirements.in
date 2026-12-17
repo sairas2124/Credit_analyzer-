@@ -1,0 +1,17 @@
+# Top-level dependencies. requirements.txt is generated from this file with:
+#   uv pip compile requirements.in --python-version 3.12 --python-platform aarch64-apple-darwin -o requirements.txt
+xgboost
+lightgbm
+catboost
+optuna
+scikit-learn
+pandas
+polars
+duckdb
+pyarrow
+datasets
+huggingface_hub
+shap
+fastapi
+pytest
+pyyaml

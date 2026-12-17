@@ -1,0 +1,46 @@
+/Users/sairaspulami/Desktop/credit_analyzer-/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/Users/sairaspulami/Desktop/credit_analyzer-/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+/Users/sairaspulami/Desktop/credit_analyzer-/.venv/lib/python3.12/site-packages/sklearn/linear_model/_logistic.py:1556: FutureWarning: 'C' was deprecated in version 1.10 and will be removed in 1.14. Use alpha instead. Note that setting the new parameter alpha=1/C gives the same results as the old C. You can avoid this warning by setting alpha and leaving C to its default.
+  warnings.warn(depr_msg, FutureWarning)
+[stage] baselines:load: 6.08s, peak RSS 6833.8 MB
+[stage] baselines:scorecard: 33.7s, peak RSS 6833.8 MB
+[stage] baselines:decision_tree: 9.61s, peak RSS 6833.8 MB
+[stage] baselines:random_forest: 42.55s, peak RSS 7093.9 MB
+[stage] baselines:hist_gradient_boosting: 18.76s, peak RSS 7691.4 MB
+[stage] baselines:lightgbm: 12.64s, peak RSS 7691.4 MB
+[stage] baselines:catboost: 18.43s, peak RSS 7691.4 MB
+[stage] baselines:metrics: 62.82s, peak RSS 7691.4 MB
+[stage] baselines:importance: 61.86s, peak RSS 7691.4 MB
+[stage] baselines:cmp_random_split: 27.6s, peak RSS 8703.9 MB
+[stage] baselines:cmp_train_from_2013: 31.1s, peak RSS 8703.9 MB
+[stage] baselines:cmp_core_plus_lender: 37.2s, peak RSS 8703.9 MB
+                         comparison  fit_rows  eval_rows    auc  auc_lo  auc_hi     ks  log_loss  diff_auc_vs_reference  diff_auc_lo  diff_auc_hi
+            out_of_time (reference)   1116432     264749 0.6996  0.6944  0.7045 0.2843    0.1536                    NaN          NaN          NaN
+random_split (test months excluded)    986843     246357 0.7148  0.7101  0.7199 0.3157    0.1415                    NaN          NaN          NaN
+                 train_from_2013-01   1023279     264749 0.7003  0.6949  0.7054 0.2867    0.1537                 0.0008      -0.0006       0.0022
+core_plus_lender (grade, rate, ...)   1116432     264749 0.7247  0.7195  0.7300 0.3269    0.1503                 0.0251       0.0223       0.0281
+                 model       split    auc  auc_lo  auc_hi     ks  ks_lo  ks_hi   gini  log_loss  brier    ece  mean_pd  observed_rate
+             scorecard  validation 0.6572  0.6519  0.6625 0.2233 0.2154 0.2344 0.3143    0.1574 0.0364 0.0070   0.0313         0.0383
+             scorecard calibration 0.6648  0.6581  0.6713 0.2373 0.2252 0.2497 0.3296    0.1558 0.0361 0.0072   0.0308         0.0379
+         decision_tree  validation 0.6322  0.6271  0.6376 0.1925 0.1844 0.2024 0.2644    0.1589 0.0365 0.0060   0.0322         0.0383
+         decision_tree calibration 0.6398  0.6326  0.6462 0.1994 0.1890 0.2122 0.2796    0.1575 0.0362 0.0064   0.0315         0.0379
+         random_forest  validation 0.6821  0.6771  0.6871 0.2611 0.2534 0.2712 0.3641    0.1556 0.0363 0.0073   0.0317         0.0383
+         random_forest calibration 0.6840  0.6772  0.6906 0.2679 0.2568 0.2817 0.3680    0.1545 0.0360 0.0072   0.0314         0.0379
+hist_gradient_boosting  validation 0.6973  0.6921  0.7021 0.2852 0.2757 0.2943 0.3946    0.1539 0.0361 0.0077   0.0306         0.0383
+hist_gradient_boosting calibration 0.7003  0.6937  0.7067 0.2938 0.2828 0.3073 0.4006    0.1529 0.0358 0.0084   0.0296         0.0379
+              lightgbm  validation 0.6996  0.6944  0.7045 0.2843 0.2768 0.2947 0.3991    0.1536 0.0361 0.0073   0.0310         0.0383
+              lightgbm calibration 0.7023  0.6955  0.7088 0.2972 0.2858 0.3101 0.4046    0.1526 0.0358 0.0081   0.0299         0.0379
+              catboost  validation 0.6967  0.6915  0.7018 0.2836 0.2764 0.2939 0.3934    0.1540 0.0361 0.0077   0.0306         0.0383
+              catboost calibration 0.6997  0.6933  0.7060 0.2898 0.2798 0.3031 0.3994    0.1529 0.0358 0.0083   0.0297         0.0379
+                 model    auc     ks  log_loss
+             scorecard 0.6814 0.2621    0.1380
+         decision_tree 0.6555 0.2267    0.1397
+         random_forest 0.7847 0.4242    0.1320
+hist_gradient_boosting 0.7603 0.3829    0.1302
+              lightgbm 0.7809 0.4147    0.1275
+              catboost 0.7344 0.3406    0.1329
+scorecard features: ['acc_open_past_24mths', 'num_tl_op_past_12m', 'fico_range_low', 'mo_sin_rcnt_tl', 'mths_since_recent_inq', 'inq_last_6mths', 'dti', 'purpose', 'mo_sin_old_rev_tl_op', 'loan_to_income', 'home_ownership', 'bc_open_to_buy', 'total_bc_limit', 'tot_cur_bal', 'mths_since_recent_bc', 'annual_inc', 'mort_acc', 'term'] | dropped for sign: ['mo_sin_rcnt_rev_tl_op', 'debt_ex_mort_to_income']
+{'scorecard': 33.7, 'decision_tree': 9.6, 'random_forest': 42.6, 'hist_gradient_boosting': 18.8, 'lightgbm': 12.6, 'catboost': 18.4}
+exit 0

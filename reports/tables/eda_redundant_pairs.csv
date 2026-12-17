@@ -1,0 +1,8 @@
+feature_a,feature_b,spearman
+fico_range_low,fico_range_high,1.0
+open_acc,num_sats,0.9983
+num_actv_rev_tl,num_rev_tl_bal_gt_0,0.99
+tot_cur_bal,tot_hi_cred_lim,0.9766
+loan_amnt,installment,0.9609
+total_bal_il,total_il_high_credit_limit,0.9585
+tot_cur_bal,avg_cur_bal,0.9281

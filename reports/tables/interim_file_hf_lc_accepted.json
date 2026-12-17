@@ -1,0 +1,9 @@
+{
+  "source_key": "hf_lc_accepted",
+  "parquet": "data/interim/hf_lc_accepted.parquet",
+  "rows": 2260701,
+  "columns": 151,
+  "content_hash": "e03494988eb9c1d02cc926cee97667aa12bfd0c81096d2af305504e11da7f714",
+  "file_sha256": "0f8fc7fbf1e924e3f17f8c93cceb8a0806b6a97d08553a722288390a851a7654",
+  "created_utc": "2026-12-17T13:21:18+00:00"
+}

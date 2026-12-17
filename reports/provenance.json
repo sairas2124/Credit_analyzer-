@@ -1,0 +1,98 @@
+{
+  "written_utc": "2026-12-17T13:21:29+00:00",
+  "retrieval_date": "2026-12-17",
+  "git_commit": "71acea0f544a442e5f83d532494b4d841ccf69f1-dirty",
+  "config_sha256": "51aff16d8c7f0f51879d912a4607e2e237e945ec4001eb34d5077921bb71b505",
+  "run_id": "207d65b2-51aff16d-71acea0f",
+  "sources": {
+    "zenodo_lc_granting": {
+      "identifier": "doi:10.5281/zenodo.11295916",
+      "version": "0.1",
+      "title": "Lending Club loan dataset for granting models",
+      "license": "cc-by-4.0",
+      "source_url": "https://zenodo.org/records/11295916",
+      "record_updated": "2024-05-27T11:59:25.984691+00:00",
+      "is_version_of": [
+        "https://www.kaggle.com/datasets/wordsforthewise/lending-club"
+      ],
+      "raw": {
+        "source_key": "zenodo_lc_granting",
+        "file": "data/raw/zenodo_lc_granting/LC_loans_granting_model_dataset.csv",
+        "bytes": 167468415,
+        "sha256": "207d65b2712f775a91404496ab27c786ac0da6b0f977f849e6d5d8149e925acc",
+        "checked_utc": "2026-12-17T13:19:27+00:00",
+        "md5_published": "b019384d6bc65bf2a3e839362e4ff502",
+        "md5_computed": "b019384d6bc65bf2a3e839362e4ff502",
+        "zenodo_md5_matches_download": true
+      },
+      "interim": {
+        "source_key": "zenodo_lc_granting",
+        "parquet": "data/interim/zenodo_lc_granting.parquet",
+        "rows": 1347681,
+        "columns": 15,
+        "content_hash": "b8c8caef083c1a33593aab9d5137a42511fa3879e9c050c160f5297e3a71c446",
+        "file_sha256": "e71effebc3b0ddef2bf8526ba828b764774bb6f507793e4ab37128835bedee16",
+        "created_utc": "2026-12-17T13:21:19+00:00"
+      }
+    },
+    "hf_lc_accepted": {
+      "identifier": "hf:codesignal/lending-club-loan-accepted@c435da047e81f2875a23827c1548f5083a33d178",
+      "license_tag": "cc0-1.0",
+      "hf_last_modified": "2023-10-14 20:09:12+00:00",
+      "hf_published_lfs_sha256": [
+        "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a"
+      ],
+      "upstream": {
+        "kaggle": "wordsforthewise/lending-club",
+        "kaggle_license_label": "CC0: Public Domain",
+        "kaggle_last_updated": "2019-04-10T18:03:34.347Z",
+        "kaggle_version": 3,
+        "upstream_terms_note": "Kaggle description says LendingClub shows a TOS popup on download; LendingClub's terms were not read this session."
+      },
+      "raw": {
+        "source_key": "hf_lc_accepted",
+        "file": "data/raw/hf_lc_accepted/accepted_2007_to_2018Q4.csv",
+        "bytes": 1675133810,
+        "sha256": "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a",
+        "checked_utc": "2026-12-17T13:19:28+00:00"
+      },
+      "interim": {
+        "source_key": "hf_lc_accepted",
+        "parquet": "data/interim/hf_lc_accepted.parquet",
+        "rows": 2260701,
+        "columns": 151,
+        "content_hash": "e03494988eb9c1d02cc926cee97667aa12bfd0c81096d2af305504e11da7f714",
+        "file_sha256": "0f8fc7fbf1e924e3f17f8c93cceb8a0806b6a97d08553a722288390a851a7654",
+        "created_utc": "2026-12-17T13:21:18+00:00"
+      },
+      "hf_hash_matches_download": true
+    },
+    "lc_data_dictionary": {
+      "identifier": "hf:AAq8/Lending_club/LCDataDictionary.xlsx",
+      "license": "not stated on repo",
+      "use": "column meanings only (schema_table.csv)",
+      "raw": {
+        "file": "data/raw/lc_data_dictionary/LCDataDictionary.xlsx",
+        "sha256": "d39e281c1130c8abadce87250d97d363297e6c5c891fac6f721f076469e7a4bf"
+      }
+    }
+  },
+  "cross_source_check": {
+    "zenodo_rows": 1347681,
+    "matched_in_hf": 1347681,
+    "loan_amnt_equal": 1347681,
+    "issue_d_equal": 1347681,
+    "income_equal": 1322498,
+    "default1_and_charged_off": 269249,
+    "default1_and_status_default": 0,
+    "default0_and_fully_paid": 1078432,
+    "matched_term_36": 1022946,
+    "matched_term_60": 324735
+  },
+  "code": [
+    "src/data_loader.py",
+    "src/profile_sources.py",
+    "src/schema_table.py",
+    "src/provenance.py"
+  ]
+}

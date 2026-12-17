@@ -1,0 +1,9 @@
+{
+  "source_key": "zenodo_lc_granting",
+  "file": "data/raw/zenodo_lc_granting/LC_loans_granting_model_dataset.csv",
+  "bytes": 167468415,
+  "sha256": "207d65b2712f775a91404496ab27c786ac0da6b0f977f849e6d5d8149e925acc",
+  "checked_utc": "2026-12-17T13:19:27+00:00",
+  "md5_published": "b019384d6bc65bf2a3e839362e4ff502",
+  "md5_computed": "b019384d6bc65bf2a3e839362e4ff502"
+}

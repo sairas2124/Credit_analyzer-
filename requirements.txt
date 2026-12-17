@@ -33,6 +33,8 @@ dill==0.4.1
     #   multiprocess
 duckdb==2.0.1
     # via -r requirements.in
+et-xmlfile==2.0.0
+    # via openpyxl
 fastapi==0.168.1
     # via -r requirements.in
 filelock==4.6.1
@@ -97,6 +99,8 @@ numpy==2.5.5
     #   scipy
     #   shap
     #   xgboost
+openpyxl==3.1.5
+    # via -r requirements.in
 opentelemetry-api==1.46.2
     # via fastapi
 optuna==5.1.0

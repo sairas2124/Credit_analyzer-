@@ -15,3 +15,4 @@ shap
 fastapi
 pytest
 pyyaml
+openpyxl

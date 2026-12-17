@@ -1,0 +1,30 @@
+{
+  "id": "codesignal/lending-club-loan-accepted",
+  "sha": "c435da047e81f2875a23827c1548f5083a33d178",
+  "last_modified": "2023-10-14 20:09:12+00:00",
+  "tags": [
+    "license:cc0-1.0",
+    "region:us"
+  ],
+  "card_data": {
+    "license": "cc0-1.0"
+  },
+  "files": [
+    {
+      "name": ".gitattributes",
+      "size": 2371,
+      "lfs_sha256": null
+    },
+    {
+      "name": "README.md",
+      "size": 25,
+      "lfs_sha256": null
+    },
+    {
+      "name": "accepted_2007_to_2018Q4.csv",
+      "size": 1675133810,
+      "lfs_sha256": "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a"
+    }
+  ],
+  "retrieved_utc": "2026-12-17T13:20:16+00:00"
+}

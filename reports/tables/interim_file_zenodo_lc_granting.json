@@ -1,0 +1,9 @@
+{
+  "source_key": "zenodo_lc_granting",
+  "parquet": "data/interim/zenodo_lc_granting.parquet",
+  "rows": 1347681,
+  "columns": 15,
+  "content_hash": "b8c8caef083c1a33593aab9d5137a42511fa3879e9c050c160f5297e3a71c446",
+  "file_sha256": "e71effebc3b0ddef2bf8526ba828b764774bb6f507793e4ab37128835bedee16",
+  "created_utc": "2026-12-17T13:21:19+00:00"
+}

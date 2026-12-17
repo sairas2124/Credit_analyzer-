@@ -1,0 +1,21 @@
+{
+  "rule": "boundary = month with cumulative share nearest the cumulative target; 1 gap month(s) after each boundary",
+  "dates": {
+    "train": {
+      "first": "2007-06",
+      "last": "2016-06"
+    },
+    "validation": {
+      "first": "2016-08",
+      "last": "2017-03"
+    },
+    "calibration": {
+      "first": "2017-05",
+      "last": "2017-08"
+    },
+    "test": {
+      "first": "2017-10",
+      "last": "2018-03"
+    }
+  }
+}

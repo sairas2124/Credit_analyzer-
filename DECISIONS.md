@@ -1,0 +1,39 @@
+# DECISIONS.md
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-17 | Swapped config split shares to validation 0.15 / calibration 0.10 | Brief specifies train/validation/calibration-and-threshold/test = 60/15/10/15; scaffold had them reversed |
+| 2026-12-17 | Reset `calibration_min_defaults_per_stratum` to null | Brief sets it in Phase 7 with a reason |
+| 2026-12-17 | Removed stray tracked file `-` | Accidental `uv pip compile -o -` output without platform pin (it included `nvidia-nccl-cu13`) |
+| 2026-12-17 | Added `openpyxl` to requirements | Needed to read LendingClub's data dictionary for the schema table; only `openpyxl` and `et-xmlfile` were added to the pins |
+| 2026-12-17 | CSV → Parquet with DuckDB, `sample_size=-1` | Streams the 1.7 GB file (peak 6.2 GB RSS) and infers types from all rows, so late-filled columns are not mistyped |
+| 2026-12-17 | **User decision:** HF full LendingClub file as primary, Zenodo as reference | Only the full file supports a 12-month outcome, cohort trimming, and the LGD/EAD/survival modules; Zenodo has the clearer license |
+| 2026-12-17 | **User decision:** accept non-commercial research/education use with LendingClub's terms unverified | Recorded in `reports/data_governance.json` as an open legal risk |
+| 2026-12-17 | Provenance uses an order-independent Parquet `content_hash` | DuckDB's parallel writer produced different file bytes for identical rows across runs |
+| 2026-12-17 | Target: 90+ DPD or charge-off within 12 months of issue; default month = last payment + 4 months | No delinquency/charge-off date in the file; 90-DPD convention; sensitivity at lag 1/4/6 reported, not used to choose |
+| 2026-12-17 | Observation window 2007-06 to 2018-03; snapshot 2019-03 | Every loan has a full 12-month horizon before the snapshot; snapshot read from servicing dates |
+| 2026-12-17 | Keep `Current` loans observed ≥12 months as non-defaults; drop immature loans | Dropping them would recreate the Phase 0 resolved-only vintage bias |
+| 2026-12-17 | Exclude "Does not meet the credit policy" loans (2,749) | Different underwriting policy, 2007–2010 only |
+| 2026-12-17 | Lifetime PD = 1.85 × constant-hazard extension (assumption_based) | Plain constant hazard under-states lifetime default on matured cohorts by up to 1.84× |
+| 2026-12-17 | Lender grade, sub-grade, rate, installment, verification, list status → separate comparison set only | They carry LendingClub's own risk model; installment is a function of the rate |
+| 2026-12-17 | addr_state for audit and calibration strata only; zip, emp_title, title, desc excluded | Geographic and free-text proxy rule |
+| 2026-12-17 | Leakage scan only on loans issued ≤ 2015-12 | Keeps validation and test rows unread before Phase 2 fixes the splits |
+| 2026-12-17 | Split boundaries = month with cumulative share nearest 0.60/0.75/0.85; one gap month after each | Rule stated before dates; whole months avoid overlap |
+| 2026-12-17 | Accept test share 12.1% instead of 15% | Gap months take 5.6%; no month is split |
+| 2026-12-17 | PSI reported both with and without the missing bin | Floored-epsilon PSI makes a vanishing missing bin look like a large shift |
+| 2026-12-17 | Log every pre-Phase-9 test-set aggregate access in reports/test_access_log.csv | Transparency about counts and feature PSI the brief requires before Phase 9 |
+| 2026-12-17 | Exclude 30 era-limited fields (16 joint/secondary, 14 Dec-2015 bureau) from Tier A core | Observed for <50% of train; missingness encodes the date |
+| 2026-12-17 | 2012/2013 bureau block: impute, no missing indicator; 8 structural months-since fields: impute + indicator | Brief: late-filled columns are a process change; structural missing means "no event" |
+| 2026-12-17 | Recode mths_since_last_record/delinq == 0 to missing for issue year ≤ 2008 | "No event" sentinel changed from 0 to missing in 2009 |
+| 2026-12-17 | Income ≤ 0, DTI < 0 or > 100 → missing; caps at train p0.5/p99.5 | Impossible/sentinel values; brief caps at training percentiles |
+| 2026-12-17 | Drop fico_range_high, num_sats, num_rev_tl_bal_gt_0, tot_hi_cred_lim, avg_cur_bal | |Spearman| ≥ 0.928 with a kept partner (eda_redundant_pairs.csv) |
+| 2026-12-17 | Tier A PD uses rate-free affordability ratios; affordability output may use installment | installment embeds LendingClub's rate |
+| 2026-12-17 | Expected signs written from credit logic, then checked on train; monotone constraint only if both agree with |ρ| ≥ 0.5 | Avoids both invented and data-fitted constraints; 30 core constraints |
+| 2026-12-17 | One-hot with min_frequency merging, no target encoding | No high-cardinality categoricals remain |
+| 2026-12-17 | Custom transformers live in src/transformers.py | Pickles saved from `python -m` referenced __main__ and failed to load |
+| 2026-12-17 | Affordability thresholds 36/43/15 flagged as assumptions | Common conventions, not verified against a rulebook |
+| 2026-12-17 | **User decision:** keep `loan_amnt` as an application-time input | No requested-amount column exists; univariate AUC 0.523; model card notes it may reflect credit-department reductions |
+| 2026-12-17 | Baselines use fixed settings (no tuning, weights, resampling, early stopping) | Fair, cheap benchmark; tuning is Phase 6 |
+| 2026-12-17 | Random-split comparison excludes test months | A plain random split would read test-period labels |
+| 2026-12-17 | Keep full train window | Train-from-2013 sensitivity is a tie: ΔAUC +0.0008 [−0.0006, +0.0022] |
+| 2026-12-17 | Scorecard LR uses alpha = 1/C | scikit-learn 1.10 deprecates C; identical fit |

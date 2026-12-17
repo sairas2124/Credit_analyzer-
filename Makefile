@@ -1,6 +1,19 @@
 PYTHON ?= python3.12
 
-.PHONY: setup smoke reproduce
+.PHONY: setup smoke data target splits eda features baselines test reproduce
+
+PY := .venv/bin/python
+
+# Phase 0: fetch (skipped if present), verify, hash, convert, profile, document
+data:
+	$(PY) -m src.data_loader download zenodo_lc_granting
+	$(PY) -m src.data_loader download hf_lc_accepted
+	$(PY) -m src.data_loader convert zenodo_lc_granting
+	$(PY) -m src.data_loader convert hf_lc_accepted
+	$(PY) -m src.source_pages
+	$(PY) -m src.profile_sources
+	$(PY) -m src.schema_table
+	$(PY) -m src.provenance
 
 setup:
 	$(PYTHON) -m venv .venv
@@ -11,5 +24,33 @@ smoke:
 	.venv/bin/python -c "import xgboost, lightgbm, catboost, shap, optuna; print('imports ok')"
 
 # Placeholder: filled in as phases land. Must rebuild every report from raw data.
-reproduce:
-	@echo "reproduce: no pipeline steps yet (Phase 0 not started)"
+# Phase 1: target, leakage scan, availability decisions (order matters)
+target:
+	$(PY) -m src.target
+	$(PY) -m src.leakage
+	$(PY) -m src.availability
+
+# Phase 2: chronological + random splits, feature stability
+splits:
+	$(PY) -m src.splits
+	$(PY) -m src.stability
+
+# Phase 3: exploratory analysis, training rows only
+eda:
+	$(PY) -m src.eda
+
+# Phase 4: preprocessing pipelines (train-fitted), sign check, catalog, affordability evidence
+features:
+	$(PY) -m src.preprocessing
+	$(PY) -m src.feature_catalog
+	$(PY) -m src.affordability
+
+# Phase 5: baseline models, metrics with bootstrap intervals, comparisons
+baselines:
+	$(PY) -m src.baselines
+
+test:
+	$(PY) -m pytest -q | tee reports/test_log.txt
+
+reproduce: data target splits eda features baselines test
+	@echo "reproduce: Phases 0-5 rebuilt"

@@ -1,0 +1,16 @@
+column_name,column_type,n_null,null_share,approx_distinct
+id,BIGINT,0,0.0,1399205
+issue_d,VARCHAR,0,0.0,136
+revenue,DOUBLE,0,0.0,62604
+dti_n,DOUBLE,0,0.0,7016
+loan_amnt,BIGINT,0,0.0,1569
+fico_n,DOUBLE,0,0.0,49
+experience_c,BIGINT,0,0.0,2
+emp_length,VARCHAR,0,0.0,12
+purpose,VARCHAR,0,0.0,14
+home_ownership_n,VARCHAR,0,0.0,4
+addr_state,VARCHAR,0,0.0,51
+zip_code,VARCHAR,1,0.0,983
+Default,BIGINT,0,0.0,2
+title,VARCHAR,16656,0.0124,61891
+desc,VARCHAR,1228580,0.9116,112318

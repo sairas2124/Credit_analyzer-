@@ -1,0 +1,10 @@
+{
+  "rule": "max observed/constant-hazard lifetime ratio over matured cohorts with >= multiplier_min_cohort_loans loans, rounded up to 0.05",
+  "eligible_cohorts": 12,
+  "max_ratio": 1.838,
+  "multiplier": 1.85,
+  "binding_cohort": {
+    "term_months": 36,
+    "issue_year": 2014
+  }
+}

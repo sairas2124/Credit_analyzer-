@@ -1,0 +1,8 @@
+{
+  "annual_inc_le_0": 29,
+  "dti_negative": 1,
+  "dti_gt_100": 68,
+  "dti_missing": 33,
+  "revol_util_gt_100": 4345,
+  "credit_history_months_negative": 0
+}

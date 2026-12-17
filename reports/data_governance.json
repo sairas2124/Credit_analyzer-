@@ -1,0 +1,33 @@
+{
+  "written": "2026-12-17",
+  "recorded_by": "Prepared by Claude Code for the repository owner (Sairas Pulami); not yet reviewed by a named human",
+  "legal_basis_for_processing": "user decision 2026-12-17: accepted for non-commercial research and education use",
+  "legal_basis_note": "Decided by the repository owner at the Phase 0 gate. LendingClub's own terms of use remain unread; this is recorded as an open legal risk, not resolved. Not legal advice; any commercial or lending use needs legal review.",
+  "consent_status": "unknown (user decision 2026-12-17: proceed under research-use acceptance)",
+  "consent_scope": "unknown (user decision 2026-12-17: proceed under research-use acceptance)",
+  "consent_note": "Borrowers agreed to LendingClub's terms at application; whether those terms cover third-party redistribution and reuse is undocumented in every source opened.",
+  "license": {
+    "raw_file_hf": "cc0-1.0 (HF tag only)",
+    "upstream_kaggle": "CC0: Public Domain (uploader label)",
+    "reference_subset_zenodo": "cc-by-4.0",
+    "upstream_lendingclub_terms": "unknown (not read)"
+  },
+  "extraction_date": {
+    "lendingclub_extract": "unknown",
+    "snapshot_inferred": "approx. 2019-03 (latest last_pymnt_d; reports/tables/profile_hf_lc_accepted.json)",
+    "kaggle_upload": "2019-04-10",
+    "retrieved_by_this_project": "2026-12-17"
+  },
+  "bureau_report_date": "not available: the file has no application-time bureau pull date; last_credit_pull_d is post-origination",
+  "data_hash_sha256": {
+    "data/raw/hf_lc_accepted/accepted_2007_to_2018Q4.csv": "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a",
+    "data/raw/zenodo_lc_granting/LC_loans_granting_model_dataset.csv": "207d65b2712f775a91404496ab27c786ac0da6b0f977f849e6d5d8149e925acc",
+    "data/raw/lc_data_dictionary/LCDataDictionary.xlsx": "d39e281c1130c8abadce87250d97d363297e6c5c891fac6f721f076469e7a4bf"
+  },
+  "personal_data_present": "Pseudonymous loan ids, 3-digit masked zip, state, free-text employment title and loan description (may contain personal details). No names, contact details or direct identifiers seen in the schema.",
+  "handling": "data/ is git-ignored; free-text fields never enter models or logs.",
+  "open_decisions_for_user": [
+    "bureau_max_age_days: no bureau date in the data; proposed default not_applicable to historical data, to be set before Phase 10 API work"
+  ],
+  "primary_source": "hf_lc_accepted (user decision 2026-12-17); zenodo_lc_granting kept as reference"
+}

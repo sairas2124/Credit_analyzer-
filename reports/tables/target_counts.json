@@ -1,0 +1,66 @@
+{
+  "loans_in_file": 2260668,
+  "population_status_counts": {
+    "in_population": 1870541,
+    "excluded_immature": 387378,
+    "excluded_credit_policy": 2749
+  },
+  "in_population": 1870541,
+  "defaults_12m": 65647,
+  "default_rate_12m": 0.0351,
+  "first_issue_month": "2007-06",
+  "last_issue_month": "2018-03",
+  "history_years_in_window": 10.83,
+  "status_by_label": [
+    {
+      "loan_status": "Charged Off",
+      "default_12m": 0.0,
+      "n": 198569
+    },
+    {
+      "loan_status": "Charged Off",
+      "default_12m": 1.0,
+      "n": 65506
+    },
+    {
+      "loan_status": "Current",
+      "default_12m": 0.0,
+      "n": 533261
+    },
+    {
+      "loan_status": "Default",
+      "default_12m": 0.0,
+      "n": 36
+    },
+    {
+      "loan_status": "Default",
+      "default_12m": 1.0,
+      "n": 1
+    },
+    {
+      "loan_status": "Fully Paid",
+      "default_12m": 0.0,
+      "n": 1047450
+    },
+    {
+      "loan_status": "In Grace Period",
+      "default_12m": 0.0,
+      "n": 6191
+    },
+    {
+      "loan_status": "Late (16-30 days)",
+      "default_12m": 0.0,
+      "n": 3129
+    },
+    {
+      "loan_status": "Late (31-120 days)",
+      "default_12m": 0.0,
+      "n": 16258
+    },
+    {
+      "loan_status": "Late (31-120 days)",
+      "default_12m": 1.0,
+      "n": 140
+    }
+  ]
+}

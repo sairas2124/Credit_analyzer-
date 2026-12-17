@@ -1,0 +1,146 @@
+{
+  "phase": 0,
+  "written_utc": "2026-12-17T13:21:29+00:00",
+  "run_id": "207d65b2-51aff16d-71acea0f",
+  "peak_rss_mb_any_stage": 6175.6,
+  "stages": [
+    {
+      "timestamp_utc": "2026-12-17T12:56:36+00:00",
+      "stage": "download:hf_lc_accepted",
+      "seconds": 46.87,
+      "peak_rss_mb": 1624.2
+    },
+    {
+      "timestamp_utc": "2026-12-17T12:59:52+00:00",
+      "stage": "download:zenodo_lc_granting",
+      "seconds": 241.36,
+      "peak_rss_mb": 44.4
+    },
+    {
+      "timestamp_utc": "2026-12-17T12:59:53+00:00",
+      "stage": "convert:zenodo_lc_granting",
+      "seconds": 0.99,
+      "peak_rss_mb": 895.8
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:00:15+00:00",
+      "stage": "convert:hf_lc_accepted",
+      "seconds": 14.83,
+      "peak_rss_mb": 6160.9
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:00:51+00:00",
+      "stage": "profile:zenodo_lc_granting",
+      "seconds": 1.9,
+      "peak_rss_mb": 812.1
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:00:55+00:00",
+      "stage": "profile:hf_lc_accepted",
+      "seconds": 3.64,
+      "peak_rss_mb": 5546.8
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:00:55+00:00",
+      "stage": "profile:id_overlap",
+      "seconds": 0.08,
+      "peak_rss_mb": 5546.8
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:09:02+00:00",
+      "stage": "download:zenodo_lc_granting",
+      "seconds": 0.0,
+      "peak_rss_mb": 34.7
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:09:03+00:00",
+      "stage": "download:hf_lc_accepted",
+      "seconds": 0.0,
+      "peak_rss_mb": 34.9
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:09:04+00:00",
+      "stage": "convert:zenodo_lc_granting",
+      "seconds": 0.98,
+      "peak_rss_mb": 894.0
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:19:27+00:00",
+      "stage": "download:zenodo_lc_granting",
+      "seconds": 0.0,
+      "peak_rss_mb": 34.7
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:19:27+00:00",
+      "stage": "download:hf_lc_accepted",
+      "seconds": 0.0,
+      "peak_rss_mb": 34.9
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:19:29+00:00",
+      "stage": "convert:zenodo_lc_granting",
+      "seconds": 0.99,
+      "peak_rss_mb": 889.9
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:19:43+00:00",
+      "stage": "convert:hf_lc_accepted",
+      "seconds": 14.31,
+      "peak_rss_mb": 5013.4
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:20:18+00:00",
+      "stage": "profile:zenodo_lc_granting",
+      "seconds": 1.87,
+      "peak_rss_mb": 819.7
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:20:22+00:00",
+      "stage": "profile:hf_lc_accepted",
+      "seconds": 3.68,
+      "peak_rss_mb": 5584.1
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:20:22+00:00",
+      "stage": "profile:id_overlap",
+      "seconds": 0.07,
+      "peak_rss_mb": 5584.1
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:21:02+00:00",
+      "stage": "convert:hf_lc_accepted",
+      "seconds": 14.5,
+      "peak_rss_mb": 6175.6
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:21:18+00:00",
+      "stage": "convert:hf_lc_accepted",
+      "seconds": 15.0,
+      "peak_rss_mb": 6045.0
+    },
+    {
+      "timestamp_utc": "2026-12-17T13:21:19+00:00",
+      "stage": "convert:zenodo_lc_granting",
+      "seconds": 1.05,
+      "peak_rss_mb": 932.0
+    }
+  ],
+  "machine": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "python": "3.12.13",
+    "ram_gb_config": 24
+  },
+  "libraries": {
+    "pandas": "3.1.2",
+    "duckdb": "2.0.1",
+    "pyarrow": "26.0.1",
+    "datasets": "5.2.0",
+    "huggingface_hub": "2.8.0",
+    "xgboost": "3.4.1",
+    "lightgbm": "4.7.0",
+    "catboost": "1.2.10",
+    "shap": "0.54.1",
+    "optuna": "5.1.0",
+    "scikit-learn": "1.10.0"
+  }
+}

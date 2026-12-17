@@ -1,0 +1,4 @@
+default_lag_months,in_population,defaults_12m,default_rate_12m,used
+1,1870541,102002,0.05453,False
+4,1870541,65647,0.0351,True
+6,1870541,43592,0.0233,False

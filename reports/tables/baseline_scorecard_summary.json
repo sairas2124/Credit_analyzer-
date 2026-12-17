@@ -1,0 +1,28 @@
+{
+  "selected_features": [
+    "acc_open_past_24mths",
+    "num_tl_op_past_12m",
+    "fico_range_low",
+    "mo_sin_rcnt_tl",
+    "mths_since_recent_inq",
+    "inq_last_6mths",
+    "dti",
+    "purpose",
+    "mo_sin_old_rev_tl_op",
+    "loan_to_income",
+    "home_ownership",
+    "bc_open_to_buy",
+    "total_bc_limit",
+    "tot_cur_bal",
+    "mths_since_recent_bc",
+    "annual_inc",
+    "mort_acc",
+    "term"
+  ],
+  "dropped_for_sign": [
+    "mo_sin_rcnt_rev_tl_op",
+    "debt_ex_mort_to_income"
+  ],
+  "intercept": -3.3846079004183633,
+  "n_selected": 18
+}

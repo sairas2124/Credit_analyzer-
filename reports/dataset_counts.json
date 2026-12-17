@@ -1,0 +1,48 @@
+{
+  "zenodo_lc_granting": {
+    "rows": 1347681,
+    "columns": 15,
+    "target_counts": {
+      "0": 1078432,
+      "1": 269249
+    },
+    "default_rate": 0.19979,
+    "issue_month_min": "2007-06-01 00:00:00",
+    "issue_month_max": "2018-12-01 00:00:00",
+    "n_issue_months": 139,
+    "duplicate_ids": 0,
+    "streaming_first_row_keys": 15,
+    "datasets_num_rows": 1347681
+  },
+  "hf_lc_accepted": {
+    "rows_in_file": 2260701,
+    "footer_rows_without_loan_amnt": 33,
+    "loan_rows": 2260668,
+    "columns": 151,
+    "loan_status_counts": {
+      "Fully Paid": 1076751,
+      "Current": 878317,
+      "Charged Off": 268559,
+      "Late (31-120 days)": 21467,
+      "In Grace Period": 8436,
+      "Late (16-30 days)": 4349,
+      "Does not meet the credit policy. Status:Fully Paid": 1988,
+      "Does not meet the credit policy. Status:Charged Off": 761,
+      "Default": 40
+    },
+    "term_counts": {
+      " 36 months": 1609754,
+      " 60 months": 650914
+    },
+    "issue_month_min": "2007-06-01",
+    "issue_month_max": "2018-12-01",
+    "last_pymnt_month_min": "2007-12-01",
+    "last_pymnt_month_max": "2019-03-01",
+    "duplicate_ids": 0,
+    "streaming_first_row_keys": 151,
+    "datasets_num_rows": 2260701
+  },
+  "source_files": [
+    "reports/tables/profile_*.json"
+  ]
+}

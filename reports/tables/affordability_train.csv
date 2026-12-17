@@ -1,0 +1,5 @@
+affordability_status,loans,defaults,default_rate,share
+ok,884590,25197.0,0.02848,0.7923
+stretched,162851,7611.0,0.04674,0.1459
+unaffordable,68889,3944.0,0.05725,0.0617
+not_assessable,102,2.0,0.01961,0.0001

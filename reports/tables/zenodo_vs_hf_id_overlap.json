@@ -1,0 +1,12 @@
+{
+  "zenodo_rows": 1347681,
+  "matched_in_hf": 1347681,
+  "loan_amnt_equal": 1347681,
+  "issue_d_equal": 1347681,
+  "income_equal": 1322498,
+  "default1_and_charged_off": 269249,
+  "default1_and_status_default": 0,
+  "default0_and_fully_paid": 1078432,
+  "matched_term_36": 1022946,
+  "matched_term_60": 324735
+}

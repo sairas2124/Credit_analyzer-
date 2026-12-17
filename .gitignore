@@ -1,0 +1,18 @@
+# Data is never committed (see DATA.md once Phase 0 writes it)
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large model artifacts
+models/*.joblib
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/

@@ -1,0 +1,90 @@
+# configs/default.yaml — every setting for the project lives here.
+# Values marked "assumption" are business or regulatory assumptions, not estimates.
+# Values left null are filled in the phase named in their comment, with a reason.
+
+project:
+  name: credit_analyzer
+  focus: nepal            # Nepal banks first; other jurisdictions via regulatory_mode
+
+environment:
+  machine: "MacBook Pro, Apple M4"
+  ram_gb: 24
+  python: "3.12"
+  gpu: none               # CPU only; never write GPU code
+  xgboost_tree_method: hist
+  n_jobs: -1
+
+seeds:
+  global: 42
+  final_model_seeds: [42, 7, 2024]   # Phase 6: final config run with three seeds
+
+target:
+  horizon_months: 12      # must be 12 under nepal_nfrs9 (pd_12m)
+  default_definition: null        # fixed in Phase 1, recorded in reports/target_definition.md
+  observation_window: null        # fixed in Phase 1
+
+splits:                   # chronological; random split only as a comparison
+  train: 0.60
+  calibration: 0.15
+  validation: 0.10
+  test: 0.15
+  gap_months: 1
+  min_defaults_per_eval_set: 500
+  split_dates: null       # filled in Phase 2
+
+tuning:                   # Phase 6 is where most compute goes
+  optuna_trials: 30       # brief prefers >=100 if time allows; budget used is reported
+  sampler: tpe
+  pruner: median
+  cv_folds: 3             # expanding-window time folds (minimum 3)
+  early_stopping_rounds: 50
+  max_trees: 2000
+  objective: "binary:logistic"
+
+score:                    # common convention, not a standard
+  base_score: 600
+  base_odds: 50           # 50:1 good:bad
+  pdo: 20                 # points to double the odds
+
+economics:                # assumptions; break-even PD = margin / (margin + LGD)
+  margin:
+    value: 0.04
+    flag: assumption      # placeholder; confirm or replace before Phase 7
+  lgd:
+    value: 0.45
+    flag: nrb_minimum_assumption   # used only when recovery data are absent
+  margin_of_safety: null  # set in Phase 7, before the test set opens
+
+bands:
+  min_share_per_band: 0.10
+
+regulatory_mode:
+  active: nepal_nfrs9     # nepal_nfrs9 | basel_irb | ifrs9 | cecl
+  compliance_claim: none  # never "compliant"; the model card repeats this
+  verified_by_human: false   # set true only after a named person checks the current text
+  modes:
+    nepal_nfrs9:
+      source: "NRB NFRS 9 ECL Guidelines 2024, sections 9 and 11"
+      outputs: [pd_12m, pd_lifetime_or_term_assumption, lgd, ead_if_available, sicr_flag]
+      pd: {floor: 0.025, min_history_years: 5}
+      term_assumption: {basis: documented_conservative, months: null}   # fill and justify in Phase 1
+      lgd: {value: 0.45, flag: nrb_minimum_assumption, apply_when: recovery_data_absent}
+      sicr:
+        absolute_lifetime_pd: 0.05
+        relative_increase: 1.00
+        combine: any      # the text lists separate indicators; confirm the rule
+        needs: origination_pd   # assessed on re-scoring only, never at intake
+    basel_irb:
+      outputs: [pd_12m, lgd, ead, maturity]
+      pd_floor: null
+      lgd: {basis: null, downturn: null}
+    ifrs9:
+      outputs: [pd_12m, pd_lifetime, lgd, ead, stage]
+      sicr: {policy: entity_defined, see: sicr_policy.md}
+    cecl:
+      outputs: [pd_lifetime_over_contractual_term, lgd, ead]
+      forecast: {reasonable_and_supportable_months: null}
+  governance:
+    bureau_max_age_days: null      # set in Phase 0, with a reason
+    stale_share_limit: null        # monthly share of stale bureau reports that triggers review
+    calibration_min_defaults_per_stratum: 50   # provisional; confirm in Phase 7 with a reason

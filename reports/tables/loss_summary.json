@@ -1,0 +1,9 @@
+{
+  "lgd_flat_train": 0.9045486031320007,
+  "ead_share_by_term_train": {
+    "36": 0.885505472378111,
+    "60": 0.9442573510040285
+  },
+  "train_defaults": 36754,
+  "no_recovery_share_train": 0.24563312836698045
+}

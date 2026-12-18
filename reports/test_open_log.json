@@ -1,0 +1,37 @@
+{
+  "opened_utc": "2026-12-18T14:56:24+00:00",
+  "finished_utc": "2026-12-18T14:59:47+00:00",
+  "git_commit": "cfeac46e49b0efdad36947628377def77b678a55-dirty",
+  "phase": 9,
+  "split": "test",
+  "loans": 226512,
+  "defaults": 8479,
+  "issue_months": [
+    "2017-10",
+    "2018-03"
+  ],
+  "models": [
+    "scorecard",
+    "decision_tree",
+    "random_forest",
+    "hist_gradient_boosting",
+    "lightgbm",
+    "catboost",
+    "xgb_monotone",
+    "xgb_unconstrained"
+  ],
+  "frozen_check_max_abs_diff": {
+    "scorecard": 0.0,
+    "decision_tree": 0.0,
+    "random_forest": 5.551115123125783e-17,
+    "hist_gradient_boosting": 0.0,
+    "lightgbm": 0.0,
+    "catboost": 0.0,
+    "xgb_monotone": 0.0,
+    "xgb_unconstrained": 0.0
+  },
+  "predictions_file": "data/processed/test_predictions.parquet",
+  "predictions_sha256": "7b990634479e287a9ded93bbe6e0f84c31dc3bcfce78ce0768c2a6bcbebeacf4",
+  "settings_fixed_in": "configs/default.yaml phase9 (2026-12-18)",
+  "reproductions": []
+}

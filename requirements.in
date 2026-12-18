@@ -16,3 +16,4 @@ fastapi
 pytest
 pyyaml
 openpyxl
+statsmodels         # Phase 8A: Cox model and Schoenfeld residuals (lifelines/scikit-survival would downgrade pandas/sklearn)

@@ -1,0 +1,40 @@
+{
+  "split": "test",
+  "loans": 226512,
+  "defaults": 8479,
+  "default_rate": 0.037432895387440844,
+  "champion": "xgb_monotone",
+  "challenger": "lightgbm",
+  "benchmark": "scorecard",
+  "break_even_pd": 0.04233501010254075,
+  "margin_of_safety": 0.1,
+  "champion_metrics": {
+    "auc": 0.7020607372079017,
+    "auc_lo": 0.6963588483652761,
+    "auc_hi": 0.7073727354638444,
+    "ks": 0.29478130433828265,
+    "ks_lo": 0.2859930685482394,
+    "ks_hi": 0.305812193235751,
+    "gini": 0.4041214744158035,
+    "pr_auc": 0.08470721653871113,
+    "log_loss": 0.15036116646135697,
+    "brier": 0.03533827111375777,
+    "ece": 0.002760457391922973,
+    "ece_lo": 0.0023545224268676033,
+    "ece_hi": 0.0036455018051088244,
+    "mean_pd": 0.03922277433719856,
+    "observed_rate": 0.037432895387440844,
+    "cal_slope": 0.8865804761391752,
+    "cal_slope_lo": 0.858336816360334,
+    "cal_slope_hi": 0.9115151818965508,
+    "cutoff_approval_rate": 0.6789353323444233,
+    "cutoff_bad_rate_approved": 0.022206038221696242,
+    "cutoff_recall_defaults": 0.5972402405944097,
+    "cutoff_realised_profit_per_unit": 0.012355793202691336
+  },
+  "champion_policy": {
+    "approve": 0.5225506816415907,
+    "refer": 0.10949088789997881,
+    "decline": 0.36795843045843046
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "iforest_threshold": -0.5011421116896412,
+  "target_flag_rate": 0.02,
+  "oor_count_max": 4.0,
+  "missing_count_max": 37.0,
+  "pd_interval_bins": 20,
+  "pd_interval_nominal": 0.95,
+  "pd_interval_coverage_bins": 0.9,
+  "pd_interval_coverage_rows": 0.8995803572440312,
+  "pd_interval_published": true,
+  "pd_interval_validation_bins_overlap_share": 1.0
+}

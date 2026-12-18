@@ -62,3 +62,11 @@
 | 2026-12-18 | selection_rule.md Addendum 1 items 7–8 (family = algorithm implementation; Step 3 tries simplest first), before results | Rule wording was ambiguous |
 | 2026-12-18 | **Champion xgb_monotone, challenger lightgbm, benchmark scorecard**, by the dated rule | Leader xgb_unconstrained replaced in Step 3: backtest gap 0.0039 < 0.005; profit diff not significant (selection_trace.json) |
 | 2026-12-18 | Champion margin of safety m = 0.1 copied into config before the test opens | Phase 7 policy definition |
+| 2026-12-18 | Phase 8 gate passed; no 8A list given → run every module the data supports; macro and Tier B skipped | Default recorded in phase_08.md |
+| 2026-12-18 | statsmodels added to requirements; lifelines and scikit-survival rejected | Both would downgrade pandas 3.1→2.3 (scikit-survival also scikit-learn 1.10→1.9.1), changing earlier results |
+| 2026-12-18 | Random survival forest not run | Only Python implementation needs scikit-survival (above); recorded as not run |
+| 2026-12-18 | Flat LGD 0.905 kept; EAD model adopted for expected loss | LGD model fails flat baseline on validation; EAD model beats its baseline |
+| 2026-12-18 | Classifier stays the 12-month PD; XGBoost-Cox noted as better term structure at 24 months | Selection rule covers the PD only; survival models are not adopted without a dated addendum |
+| 2026-12-18 | OOD flag kept as a referral trigger although only weakly informative | Governance use (brief); evidence reported as weak |
+| 2026-12-18 | Phase 8A gate passed; no macro series; lifetime PD stays assumption_based | User gave no changes |
+| 2026-12-18 | Phase 9 settings fixed in config before the test opening | Every analysis choice is made before test results exist |

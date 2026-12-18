@@ -1,0 +1,6 @@
+model,cause,fit_rows,events,covariates,log_likelihood,ph_violations,status
+cox_scorecard_features,default,300000.0,52352.0,18.0,-617429.235950744,13.0,
+cox_scorecard_features,prepayment,300000.0,153674.0,18.0,-1846241.7830021735,,
+xgb_cox,default,1116432.0,194680.0,98.0,,,
+xgb_cox,prepayment,1116432.0,569745.0,98.0,,,
+random_survival_forest,default,,,,,,not run: scikit-survival would downgrade scikit-learn 1.10->1.9.1 and pandas 3.1->2.3

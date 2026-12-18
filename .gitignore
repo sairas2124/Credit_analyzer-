@@ -22,3 +22,6 @@ catboost_info/
 
 # XGBoost model binaries
 models/*.ubj
+
+# Row-level applicant output (Phase 9): rebuilt by src/explain.py, never committed
+reports/reason_codes.csv

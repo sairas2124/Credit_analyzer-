@@ -1,0 +1,32 @@
+{
+  "applicants": 226512,
+  "declined_or_referred": 108148,
+  "features_reaching_output": 53,
+  "features_reaching_output_without_wording": [],
+  "declined_or_referred_with_4_raising_reasons": 1.0,
+  "declined_or_referred_with_at_least_1_raising_reason": 1.0,
+  "median_share_of_raising_shap_in_top4_declined_or_referred": 0.562739908695221,
+  "p10_share_of_raising_shap_in_top4_declined_or_referred": 0.44867704510688783,
+  "contrary_direction_features": [
+    "mths_since_last_record",
+    "pct_tl_nvr_dlq",
+    "pub_rec",
+    "revol_bal_to_income",
+    "tot_coll_amt"
+  ],
+  "declined_or_referred_with_contrary_reason": 0.23439175944076635,
+  "most_common_first_reason_declined": {
+    "dti": 28290,
+    "loan_to_income": 19681,
+    "purpose": 9237,
+    "acc_open_past_24mths": 9188,
+    "num_tl_op_past_12m": 7036,
+    "fico_range_low": 6550,
+    "loan_amnt": 6498,
+    "num_actv_rev_tl": 3944
+  },
+  "shap_sample_rows": 10000,
+  "shap_sample_defaults": 374,
+  "validation_permutation_rows": 50000,
+  "validation_permutation_base_auc": 0.7046340944481503
+}

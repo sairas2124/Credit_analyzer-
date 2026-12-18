@@ -1,0 +1,64 @@
+feature,mean_abs_shap,group,label,gain,permutation_auc_drop_validation,rank_mean_abs_shap,rank_gain,rank_permutation_auc_drop_validation,expected_sign,spearman_value_vs_shap,agrees
+fico_range_low,0.2527024,credit_score,"Credit score (FICO, lower bound)",0.0761346484212005,0.02184394373444809,1,1,1,-,-0.9888740204399711,True
+acc_open_past_24mths,0.19137523,recent_credit_seeking,Accounts opened in the last 24 months,0.07059842203441923,0.0123381645520938,2,2,3,+,0.9890915341865548,True
+dti,0.19095594,income_and_debt_burden,Debt-to-income ratio,0.06927192946702347,0.015615271881719961,3,3,2,+,0.9428275299793404,True
+loan_to_income,0.15706164,income_and_debt_burden,Loan amount as a share of annual income,0.061363855014126174,0.01117601369984996,4,4,4,+,0.9651518818159417,True
+num_tl_op_past_12m,0.138722,recent_credit_seeking,Accounts opened in the last 12 months,0.05324545019321699,0.0054691191496057945,5,6,12,+,0.9135714464170952,True
+purpose,0.12986968,loan_terms,Stated loan purpose,0.0562951668819566,0.010404998418573933,6,5,6,,,
+term,0.12930071,loan_terms,Loan term,0.02737998226995711,0.006409881152823778,7,13,8,+,0.7925864345953364,True
+num_actv_rev_tl,0.12606165,credit_mix,Active revolving accounts,0.027317683771922105,0.00799738025243879,8,14,7,0,-0.9823054997191084,
+home_ownership,0.11778865,employment_and_housing,Home ownership,0.04457667661227133,0.0063154224320222845,9,7,9,,,
+mths_since_recent_inq,0.10286357,recent_credit_seeking,Months since most recent inquiry,0.030366451037437514,0.006046026704093562,10,11,10,-,-0.9328374732094084,True
+total_il_high_credit_limit,0.09564295,balances_and_limits,Total instalment credit limit,0.014580300585191256,0.005381260490051461,11,20,13,0,-0.974538720758507,
+inq_last_6mths,0.09014346,recent_credit_seeking,Credit inquiries in the last 6 months,0.0352027820068118,0.0032068811136070443,12,9,16,+,0.8433655271977756,True
+percent_bc_gt_75,0.089311875,credit_utilisation,Share of bankcards above 75% of limit,0.011923879602065509,0.004808276843308572,13,23,14,+,0.9120631555754318,True
+loan_amnt,0.08867506,loan_terms,Loan amount,0.033229362078335656,0.01110394006262394,14,10,5,0,0.5229020349546819,
+revol_bal_to_income,0.07945181,income_and_debt_burden,Revolving balance as a share of income,0.03832994677901025,0.005568354720604647,15,8,11,+,-0.6700131604486238,False
+pct_tl_nvr_dlq,0.07247605,delinquency_history,Share of accounts never delinquent,0.015484375140262747,0.0032011619296086944,16,19,17,-,0.902500454870858,False
+mo_sin_old_il_acct,0.06734966,credit_history_length,Age of oldest instalment account,0.016734930557417413,0.0008031905798562278,17,18,32,-,-0.9680745821203472,True
+mo_sin_old_rev_tl_op,0.06721877,credit_history_length,Age of oldest revolving account,0.021252342169549413,0.0006118241877622518,18,15,37,-,-0.956953775459028,True
+emp_length,0.06434192,employment_and_housing,Length of employment,0.01873652914180343,0.0042466012021788275,19,16,15,,,
+revol_bal,0.05829955,credit_utilisation,Revolving balance,0.028285960654101636,0.0020677429466995356,20,12,21,0,0.2087642619173444,
+mo_sin_rcnt_tl,0.052079655,recent_credit_seeking,Months since most recent account opened,0.009635635143293991,0.0009800383270622086,21,33,31,-,-0.9684892355380588,True
+mths_since_recent_bc,0.04874554,recent_credit_seeking,Months since most recent bankcard opened,0.0118029353787244,0.001080178985466825,22,24,29,-,-0.9681145160171533,True
+application_type,0.046827603,loan_terms,Application type (individual or joint),0.0012310849102396286,0.0023524972257301657,23,53,19,,,
+total_bc_limit,0.04513823,credit_utilisation,Total bankcard limit,0.011497713638280282,0.00038706453996158646,24,27,42,-,-0.858295078866163,True
+total_acc,0.0449903,credit_mix,Total credit lines ever,0.010476533919150351,0.000985169018014857,25,31,30,-,-0.980504462484603,True
+debt_ex_mort_to_income,0.041315097,income_and_debt_burden,Non-mortgage debt as a share of income,0.005997718353601693,0.0006599726029670183,26,39,35,+,0.8827448430902142,True
+revol_util,0.04020155,credit_utilisation,Revolving credit utilisation,0.011309714927470791,0.0005010142994238039,27,28,40,+,0.875287200393993,True
+num_bc_sats,0.037466142,credit_mix,Satisfactory bankcard accounts,0.00537112044031724,0.001407926778592768,28,41,24,0,0.9252767340635473,
+bc_util,0.036380753,credit_utilisation,Bankcard utilisation,0.0110793719641851,0.0012893528791540672,29,29,26,+,0.49484979368723125,True
+num_il_tl,0.03576066,credit_mix,Instalment accounts,0.011569462076204545,0.001242556508098606,30,26,27,0,-0.5007013636193125,
+total_bal_ex_mort,0.035212968,balances_and_limits,Total balance excluding mortgage,0.008075894339593747,0.001695329276329316,31,36,22,0,0.9341909598261006,
+annual_inc,0.03425028,income_and_debt_burden,Annual income,0.009034502809695316,-2.542066479205296e-06,32,35,62,-,-0.9641401091676626,True
+tot_cur_bal,0.03400274,balances_and_limits,Total current balance on all accounts,0.017762749676894042,0.0013526270554902926,33,17,25,0,-0.4169467695713223,
+open_acc,0.029919058,credit_mix,Open credit lines,0.01195915946811674,0.0005029380757410514,34,22,39,0,-0.9152853229680096,
+bc_open_to_buy,0.029268656,credit_utilisation,Unused bankcard credit,0.01095190633328943,0.00033883418268709775,35,30,43,-,-0.9586978102953708,True
+open_to_total_acc,0.028571973,credit_mix,Open lines as a share of all lines,0.012557777336090089,0.0021928349653158228,36,21,20,0,-0.8283449579468756,
+mths_since_last_delinq,0.02752248,delinquency_history,Months since last delinquency,0.01161222270647984,0.0029765773398660045,37,25,18,-,-0.9354525314080407,True
+credit_history_months,0.026972476,credit_history_length,Length of credit history,0.009209919693587348,-0.00040162043124488306,38,34,63,-,-0.9466377390640281,True
+principal_per_month_to_income,0.020322528,income_and_debt_burden,Monthly principal as a share of monthly income,0.0057896778726609,0.0016114299085954187,39,40,23,+,0.9389706629094615,True
+mths_since_last_record,0.019866122,public_records,Months since last public record,0.010455689798032528,0.0012066789178254804,40,32,28,-,0.7549067213759185,False
+mort_acc,0.016899811,credit_mix,Mortgage accounts,0.005007097601488715,0.00041485780013465295,41,42,41,-,-0.8992125375469202,True
+mths_since_recent_bc_dlq,0.015066288,delinquency_history,Months since last bankcard delinquency,0.004866949855102934,0.0006731261674672862,42,43,34,-,-0.7806914411439959,True
+tot_coll_amt,0.014994348,delinquency_history,Total amount ever in collections,0.0040587342557645,8.084143867966483e-05,43,46,48,+,-0.4627231733405614,False
+num_rev_accts,0.014391885,credit_mix,Revolving accounts,0.007860821361025718,0.0006408484413000052,44,37,36,0,0.7093041278106094,
+num_bc_tl,0.012187171,credit_mix,Bankcard accounts,0.0062810672835666125,0.000606728880885051,45,38,38,0,0.6576738365677928,
+total_rev_hi_lim,0.010628971,credit_utilisation,Total revolving credit limit,0.0036593012817535855,6.799329462085317e-05,46,47,51,-,-0.9497567024114553,True
+mths_since_last_major_derog,0.010323395,delinquency_history,Months since last 90+ day rating,0.0033739918692132775,0.00012484805472708546,47,48,47,-,-0.058505033748925475,True
+delinq_2yrs,0.009226722,delinquency_history,Delinquencies in the last 2 years,0.0012397842124253849,0.0006876913703495932,48,52,33,+,0.48805082264653105,True
+num_accts_ever_120_pd,0.008832361,delinquency_history,Accounts ever 120+ days past due,0.0013416144727494894,0.0003315338892082205,49,51,44,+,0.7073931615900463,True
+num_actv_bc_tl,0.006569182,credit_mix,Active bankcard accounts,0.004157040634318083,0.00019267932752834818,50,45,46,0,-0.5380719851513657,
+num_op_rev_tl,0.005841626,credit_mix,Open revolving accounts,0.00451399603353888,6.902129513112569e-05,51,44,50,0,-0.04206519875036016,
+pub_rec,0.0042811437,public_records,Derogatory public records,0.0015694545046558395,0.0002405297715708151,52,50,45,+,-0.5497411753959238,False
+mths_since_recent_revol_delinq,0.0032741881,delinquency_history,Months since last revolving delinquency,0.0033070597422845908,6.118465355997582e-05,53,49,53,-,-0.08895698644066379,True
+mo_sin_rcnt_rev_tl_op,0.0020867195,recent_credit_seeking,Months since most recent revolving account opened,0.000551127433547386,7.004929564143521e-05,54,54,49,-,-0.6951812421108194,True
+collections_12_mths_ex_med,0.0019568065,delinquency_history,Collections in the last 12 months (excluding medical),0.00029207344211111655,6.746439580758896e-05,55,55,52,+,0.22454782660172973,True
+pub_rec_bankruptcies,0.0002555119,public_records,Bankruptcies on record,7.745956999884954e-05,1.761568265734592e-05,56,56,55,+,0.5766055568453553,True
+tax_liens,0.000131923,public_records,Tax liens on record,7.056960193979556e-05,2.6914245244073303e-05,57,57,54,+,0.18251072215278505,True
+num_tl_90g_dpd_24m,0.00011590283,delinquency_history,Accounts 90+ days past due in the last 24 months,5.970109291198764e-05,6.145655224535733e-06,58,58,56,+,0.23135107423555326,True
+chargeoff_within_12_mths,3.0290372e-05,delinquency_history,Charge-offs in the last 12 months,7.795194342511609e-06,4.562683424783979e-07,59,60,57,+,0.12813527863829055,True
+acc_now_delinq,2.9309222e-05,delinquency_history,Accounts now delinquent,1.2895353272609583e-05,-1.11739185904014e-07,60,59,61,+,0.045809715654222885,True
+num_tl_30dpd,0.0,delinquency_history,Accounts 30 days past due (last 2 months),0.0,0.0,61,61,58,+,,
+num_tl_120dpd_2m,0.0,delinquency_history,Accounts 120+ days past due (last 2 months),0.0,0.0,61,61,58,+,,
+delinq_amnt,0.0,delinquency_history,Amount past due on delinquent accounts,0.0,0.0,61,61,58,+,,

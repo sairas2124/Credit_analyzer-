@@ -1,6 +1,6 @@
 PYTHON ?= python3.12
 
-.PHONY: setup smoke data target splits eda features baselines tune calibrate select test reproduce
+.PHONY: setup smoke data target splits eda features baselines tune calibrate select phase8a test reproduce
 
 PY := .venv/bin/python
 
@@ -63,8 +63,14 @@ select:
 	$(PY) -m src.backtest
 	$(PY) -m src.select_model
 
+# Phase 8A: loss and exposure, reliability and OOD flags, time to default
+phase8a:
+	$(PY) -m src.loss
+	$(PY) -m src.reliability
+	$(PY) -m src.survival
+
 test:
 	$(PY) -m pytest -q | tee reports/test_log.txt
 
-reproduce: data target splits eda features baselines tune calibrate select test
-	@echo "reproduce: Phases 0-8 rebuilt"
+reproduce: data target splits eda features baselines tune calibrate select phase8a test
+	@echo "reproduce: Phases 0-8A rebuilt"

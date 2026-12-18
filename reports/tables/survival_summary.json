@@ -1,0 +1,11 @@
+{
+  "train_loans": 1116432,
+  "train_defaults": 194680,
+  "train_prepayments": 569745,
+  "train_censored": 352007,
+  "validation_loans": 264749,
+  "validation_censored_before_horizon": {
+    "12": 0,
+    "24": 0
+  }
+}

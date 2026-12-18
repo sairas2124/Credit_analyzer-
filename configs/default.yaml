@@ -146,6 +146,46 @@ backtest:                 # Phase 8 rolling-origin backtests; fixed 2026-12-18 b
   vintage_min_defaults: 100   # per-month AUC reported only with at least this many defaults
   max_score_month: "2017-08"  # hard stop: never past the calibration split
 
+phase8a:                  # fixed 2026-12-18 before any 8A result; fitted on train, judged on validation, never test
+  loss:
+    lgd_no_recovery_at: 0.9999       # LGD >= this = nothing recovered; 25% of train defaults -> two-part model
+    xgb: {max_depth: 4, eta: 0.05, num_boost_round: 300, min_child_weight: 50, subsample: 0.8, colsample_bytree: 0.8}
+    el_vintage_min_defaults: 100
+  reliability:
+    range_quantiles: [0.001, 0.999]  # per numeric input, from train: outside = out of range
+    rule_quantile: 0.999             # flag if out-of-range count or missing count exceeds train's 99.9th percentile
+    isolation_forest: {n_estimators: 200, max_samples: 256, train_sample: 200000}
+    target_flag_rate: 0.02           # total OOD flag rate, threshold set on validation (brief)
+    pd_interval: {bins: 20, nominal: 0.95, coverage_tolerance: 0.05}   # publish only if coverage within tolerance
+    subgroup_models: [xgb_monotone, lightgbm, scorecard]
+    income_bands: 5                  # train quintiles of annual income
+  survival:
+    horizons: [12, 24]               # validation loans have 24-31 months of follow-up; 36 not observable
+    prepay_months_before_maturity: 2 # fully paid at least this many months before maturity = prepayment (competing event)
+    cox_sample: 300000               # train rows for the Cox fit (statsmodels PHReg)
+    xgb_cox: {max_depth: 6, eta: 0.05, num_boost_round: 400, min_child_weight: 50, subsample: 0.8, colsample_bytree: 0.8}
+    ph_test_alpha: 0.01
+
+phase9:                   # fixed 2026-12-18 BEFORE the test set is opened; the opening is one-time and logged
+  models: [scorecard, decision_tree, random_forest, hist_gradient_boosting, lightgbm, catboost, xgb_monotone, xgb_unconstrained]
+  champion: xgb_monotone
+  challenger: lightgbm
+  benchmark: scorecard
+  shap_sample: 10000              # stratified by default flag, test rows (brief: at most 10,000)
+  shap_dependence_top: 6
+  reasons_raise: 4                # brief: four factors that raise risk most
+  reasons_lower: 2                # and two that lower it most
+  stress_sample: 1000             # brief: 1,000 test applicants
+  stress_shocks: {income_pct: [-10, -20], dti_points: [5], loan_amount_pct: [20]}
+  stress_missing_features: [annual_inc, dti, fico_range_low, revol_util, inq_last_6mths, acc_open_past_24mths, emp_length]
+  counterfactual_sample: 1000     # declined + referred test applicants
+  counterfactual_max_features: 3
+  fairness:
+    approval_ratio_min: 0.80      # screening heuristic, not a legal test
+    calibration_gap_pp_max: 0.50  # |observed - mean PD| per group, percentage points
+    groups: [census_region, income_band]   # no protected attributes exist in the data
+  history_years_for_nepal_floor: 5
+
 calibration:               # Phase 7; rule fixed 2026-12-18 before any calibrated result
   methods: [platt, isotonic]
   strata: [pooled, term]   # product stratum = loan term; per-region calibrators are never fitted (CLAUDE.md rule 6)

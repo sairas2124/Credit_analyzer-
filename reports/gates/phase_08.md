@@ -1,6 +1,6 @@
 # Gate report — Phase 8: Selection (2026-12-18)
 
-**Status: awaiting "Gate passed".**
+**Status: GATE PASSED by user on 2026-12-18.** No 8A module list given; default applied: run every module the data supports (loss and exposure, time to default, uncertainty and OOD, subgroup reliability); macro and Tier B skipped.
 
 ## What was done
 * **Selection rule:** `reports/selection_rule.md`, dated 2026-12-18 at the start of Phase 7,

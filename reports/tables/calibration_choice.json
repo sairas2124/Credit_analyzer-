@@ -1,0 +1,68 @@
+{
+  "rule": "lowest validation log loss; ties -> simpler",
+  "chosen": {
+    "scorecard": "platt_pooled",
+    "decision_tree": "platt_term",
+    "random_forest": "platt_pooled",
+    "hist_gradient_boosting": "platt_pooled",
+    "lightgbm": "platt_pooled",
+    "catboost": "platt_pooled",
+    "xgb_monotone": "platt_pooled",
+    "xgb_unconstrained": "platt_pooled"
+  },
+  "min_defaults_per_stratum": 500,
+  "fit_counts": {
+    "scorecard": {
+      "__all__": {
+        "rows": 158756,
+        "defaults": 6024
+      }
+    },
+    "decision_tree": {
+      "36m": {
+        "rows": 116574,
+        "defaults": 4113
+      },
+      "60m": {
+        "rows": 42182,
+        "defaults": 1911
+      }
+    },
+    "random_forest": {
+      "__all__": {
+        "rows": 158756,
+        "defaults": 6024
+      }
+    },
+    "hist_gradient_boosting": {
+      "__all__": {
+        "rows": 158756,
+        "defaults": 6024
+      }
+    },
+    "lightgbm": {
+      "__all__": {
+        "rows": 158756,
+        "defaults": 6024
+      }
+    },
+    "catboost": {
+      "__all__": {
+        "rows": 158756,
+        "defaults": 6024
+      }
+    },
+    "xgb_monotone": {
+      "__all__": {
+        "rows": 158756,
+        "defaults": 6024
+      }
+    },
+    "xgb_unconstrained": {
+      "__all__": {
+        "rows": 158756,
+        "defaults": 6024
+      }
+    }
+  }
+}

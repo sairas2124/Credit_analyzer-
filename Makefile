@@ -1,6 +1,6 @@
 PYTHON ?= python3.12
 
-.PHONY: setup smoke data target splits eda features baselines tune test reproduce
+.PHONY: setup smoke data target splits eda features baselines tune calibrate test reproduce
 
 PY := .venv/bin/python
 
@@ -53,8 +53,13 @@ baselines:
 tune:
 	$(PY) -m src.tune_xgb
 
+# Phase 7: calibration (fit on calibration split), bands, cut-off, margin of safety
+calibrate:
+	$(PY) -m src.calibrate
+	$(PY) -m src.cutoff
+
 test:
 	$(PY) -m pytest -q | tee reports/test_log.txt
 
-reproduce: data target splits eda features baselines tune test
-	@echo "reproduce: Phases 0-6 rebuilt"
+reproduce: data target splits eda features baselines tune calibrate test
+	@echo "reproduce: Phases 0-7 rebuilt"

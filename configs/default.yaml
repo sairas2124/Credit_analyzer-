@@ -111,14 +111,38 @@ score:                    # common convention, not a standard
   base_odds: 50           # 50:1 good:bad
   pdo: 20                 # points to double the odds
 
-economics:                # assumptions; break-even PD = margin / (margin + LGD)
+economics:                # every value here is an ASSUMPTION unless flagged 'estimated'; break-even PD = margin / (margin + LGD)
   margin:
     value: 0.04
-    flag: assumption      # placeholder; confirm or replace before Phase 7
+    flag: assumption      # 12-month net margin per unit of exposure; placeholder, NOT estimated. Confirm or replace.
+    sensitivity: [0.02, 0.04, 0.06, 0.08]
   lgd:
-    value: 0.45
-    flag: nrb_minimum_assumption   # used only when recovery data are absent
-  margin_of_safety: null  # set in Phase 7, before the test set opens
+    method: estimated_from_recoveries   # Phase 7: 1 - (recoveries - collection fees) / (funded - principal repaid), train defaults
+    fallback_value: 0.45
+    fallback_flag: nrb_minimum_assumption   # used only when recovery data are absent
+  exposure_weight: loan_amnt   # profit and expected loss are per unit of exposure, weighted by loan amount
+  fixed_approval_rate: 0.80    # headline: recall of defaults at this approval rate (assumption)
+  bands:
+    min_share: 0.10            # each approved band holds >= 10% of validation applicants (brief)
+    low_medium_split: median_pd_of_approved_calibration   # fixed 2026-12-18 before any result
+  margin_of_safety:            # brief: margin-of-safety policy, defined in Phase 7, evaluated in 9A
+    rule: "approve only if PD <= break_even / (1 + m), affordability != unaffordable, no OOD flag"
+    severe_pd_multiplier: 2.0  # HYPOTHETICAL severe scenario: every PD doubled. LendingClub data holds no full recession
+    severe_flag: hypothetical  # (worst 12-month train cohort window = 1.22x the train default rate)
+    loss_budget: "approved book's expected profit under the severe scenario >= 0 (no capital loss)"
+    grid: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+    choose: smallest m in grid meeting the loss budget on the calibration set
+    value: null                # champion's value copied here after the Phase 8 selection (tables/margin_of_safety.csv)
+
+calibration:               # Phase 7; rule fixed 2026-12-18 before any calibrated result
+  methods: [platt, isotonic]
+  strata: [pooled, term]   # product stratum = loan term; per-region calibrators are never fitted (CLAUDE.md rule 6)
+  choose_by: validation_log_loss
+  tie_log_loss: 0.00005    # within this, the simpler wins: platt before isotonic, pooled before term
+  slope_target: [0.9, 1.1]
+  slope_min_defaults: 100  # per-stratum slope reported only with at least this many defaults
+  pd_clip: [0.000001, 0.999999]
+  assess_models: [xgb_monotone, xgb_unconstrained, scorecard]   # full stratum reports; all 8 get overall metrics
 
 eda:                      # Phase 3, training rows only
   n_bands: 10             # equal-frequency bands for default-rate-by-band charts
@@ -300,4 +324,4 @@ regulatory_mode:
   governance:
     bureau_max_age_days: null      # set in Phase 0, with a reason
     stale_share_limit: null        # monthly share of stale bureau reports that triggers review
-    calibration_min_defaults_per_stratum: null   # set in Phase 7, with a reason (brief)
+    calibration_min_defaults_per_stratum: 500   # Phase 7: same evidence bar as the 500-defaults-per-split rule (Phase 2)

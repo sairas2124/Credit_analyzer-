@@ -46,3 +46,14 @@
 | 2026-12-18 | Run 2 best parameters equal run-1 winners and sit inside every widened range | tables/xgb_bound_check.csv; widened regions no better on fold 1 (tables/xgb_widened_region_check.txt) |
 | 2026-12-18 | Search chart redrawn on fold-1 AUC, chosen trial marked by the selection rule | Pruned trials have no 3-fold mean; the first chart mixed the two measures |
 | 2026-12-18 | Both monotone and unconstrained XGBoost carried to Phase 7 | Phase 6 does not select; constraint cost −0.0042 [−0.0055, −0.0031] AUC goes to selection_rule.md |
+| 2026-12-18 | Phase 6 gate passed by user (open questions unanswered; recommended defaults applied) | — |
+| 2026-12-18 | reports/selection_rule.md written and dated before any Phase 7/8 result; known Phase 5–6 validation numbers disclosed in it | Brief: rule dated before results; deciding evidence is backtests, calibration and business value, not yet seen |
+| 2026-12-18 | No per-region calibrators; region assessed only | A per-state calibrator makes geography a PD input (CLAUDE.md rule 6); only 3 of 49 states have ≥500 calibration-set defaults |
+| 2026-12-18 | Product stratum = loan term (36/60 months) | LendingClub offers one product (unsecured personal loan); term is the only product dimension; both terms hold >1,900 calibration-set defaults |
+| 2026-12-18 | calibration_min_defaults_per_stratum = 500 | Same evidence bar as the Phase 2 per-split minimum |
+| 2026-12-18 | Calibration: Platt pooled for 7 models, Platt per-term for the decision tree (lowest validation log loss, ties → simpler) | tables/calibration_comparison.csv |
+| 2026-12-18 | LGD 0.905 estimated from train-default recoveries (net of collection fees, excl. unpaid interest), replacing the 45% fallback | Brief: estimate LGD where recovery data exist |
+| 2026-12-18 | Break-even PD 4.23% with margin 0.04 kept as a flagged ASSUMPTION; sensitivity table saved | Margin cannot be estimated from the data |
+| 2026-12-18 | Low/Medium split at the median PD of approved calibration-split applicants; checks on validation | Boundary not fitted on the rows that judge it |
+| 2026-12-18 | Margin of safety: severe = PD × 2 (hypothetical), budget = severe expected profit ≥ 0, smallest m on the calibration split | Brief margin-of-safety module; data hold no recession |
+| 2026-12-18 | Saved XGBoost models trimmed to their best iteration on load; future saves store only used trees | Phase 6 saved best + 50 rounds; Phase 6 metrics were unaffected |

@@ -1,6 +1,6 @@
 # Gate report — Phase 6: XGBoost (2026-12-18)
 
-**Status: awaiting "Gate passed".**
+**Status: GATE PASSED by user on 2026-12-18.** Open questions unanswered; defaults applied: selection rule written at the start of Phase 7, both constraint settings carried forward.
 
 ## What was done
 * **Tuning rule fixed in `configs/default.yaml` before any trial ran** (`src/tune_xgb.py`):

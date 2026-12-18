@@ -1,0 +1,11 @@
+{
+  "margin": 0.04,
+  "margin_flag": "assumption",
+  "lgd_estimated": 0.9048444656825388,
+  "lgd_method": "estimated_from_recoveries",
+  "lgd_note": "portfolio mean on train defaults; excludes unpaid interest; NRB minimum 45% not binding",
+  "break_even_pd": 0.04233501010254075,
+  "break_even_score": 577.1148346561688,
+  "severe_pd_multiplier": 2.0,
+  "severe_flag": "hypothetical"
+}

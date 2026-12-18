@@ -73,6 +73,17 @@ def dmatrix(X: pd.DataFrame, y: np.ndarray) -> xgb.DMatrix:
     return xgb.DMatrix(X.values, label=y, feature_names=names)
 
 
+def load_booster(path) -> xgb.Booster:
+    """Load a saved booster trimmed to its early-stopping best iteration.
+    Phase 6 run 2 saved the full model (best + 50 rounds); the trees after the best are never used."""
+    b = xgb.Booster()
+    b.load_model(path)
+    best = b.attributes().get("best_iteration")
+    if best is not None and b.num_boosted_rounds() > int(best) + 1:
+        b = b[: int(best) + 1]
+    return b
+
+
 def spw_value(choice: str, y: np.ndarray) -> float:
     return 1.0 if choice == "one" else float(math.sqrt((y == 0).sum() / max((y == 1).sum(), 1)))
 
@@ -314,7 +325,7 @@ def run(n_trials: int | None = None, probe: bool = False) -> None:
         cmp.to_csv(T / "xgb_paired_comparisons.csv", index=False)
 
     for name, (b, seed) in models.items():
-        b.save_model(MODELS / f"{name}_core_seed{seed}.ubj")
+        b[: b.best_iteration + 1].save_model(MODELS / f"{name}_core_seed{seed}.ubj")   # only the trees used
     write_json(T / "xgb_best_params.json", {
         "rule": "max mean fold AUC; within tie_auc_tolerance, lowest mean fold log loss",
         "trials_per_setting": n_trials, "best": best,

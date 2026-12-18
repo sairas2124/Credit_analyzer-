@@ -1,0 +1,84 @@
+{
+  "rule": "reports/selection_rule.md (2026-12-18, Addendum 1)",
+  "gate_failures": {
+    "scorecard": [],
+    "decision_tree": [
+      "G4_backtest_consistency"
+    ],
+    "random_forest": [],
+    "hist_gradient_boosting": [],
+    "lightgbm": [],
+    "catboost": [],
+    "xgb_monotone": [],
+    "xgb_unconstrained": []
+  },
+  "pool": [
+    "scorecard",
+    "random_forest",
+    "hist_gradient_boosting",
+    "lightgbm",
+    "catboost",
+    "xgb_monotone",
+    "xgb_unconstrained"
+  ],
+  "no_model_passed_all_gates": false,
+  "step2_leader": {
+    "model": "xgb_unconstrained",
+    "mean_backtest_auc": 0.7149127593830705
+  },
+  "step3": [
+    {
+      "simpler": "scorecard",
+      "backtest_auc_gap": 0.04050048767623893,
+      "val_dauc_leader_minus_simpler": [
+        0.04550109513751288,
+        0.041567442705039565,
+        0.04916953552537084
+      ],
+      "val_dprofit_simpler_minus_leader": [
+        -0.0023975480974589656,
+        -0.0028059886750488924,
+        -0.0019721810227607945
+      ],
+      "auc_not_material": false,
+      "profit_not_lower": false,
+      "replaces_leader": false
+    },
+    {
+      "simpler": "xgb_monotone",
+      "backtest_auc_gap": 0.003915689534632616,
+      "val_dauc_leader_minus_simpler": [
+        0.004244902993160382,
+        0.003050965922789559,
+        0.0055380128110805865
+      ],
+      "val_dprofit_simpler_minus_leader": [
+        -0.00015304272019814498,
+        -0.0003748670583656252,
+        8.018359914101495e-05
+      ],
+      "auc_not_material": true,
+      "profit_not_lower": true,
+      "replaces_leader": true
+    }
+  ],
+  "step4": null,
+  "champion": "xgb_monotone",
+  "challenger": "lightgbm",
+  "benchmark": "scorecard",
+  "champion_vs_challenger_val_dauc": [
+    -0.0011523348257638233,
+    -0.0027747164162050947,
+    0.00036643521811264006
+  ],
+  "champion_vs_scorecard_val_dauc": [
+    0.0412561921443525,
+    0.037633184445776784,
+    0.04464450189944211
+  ],
+  "champion_vs_scorecard_val_dprofit": [
+    0.0022445053772608206,
+    0.0018472564218161727,
+    0.0026224910412828025
+  ]
+}

@@ -1,6 +1,6 @@
 # Gate report — Phase 7: Calibration and cut-off (2026-12-18)
 
-**Status: awaiting "Gate passed".**
+**Status: GATE PASSED by user on 2026-12-18.** No changes: margin 0.04, severe PD × 2, materiality 0.005 AUC kept.
 
 ## What was done
 * **`reports/selection_rule.md` written and dated first**, before any calibrated or cut-off

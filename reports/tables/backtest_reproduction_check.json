@@ -1,0 +1,16 @@
+{
+ "scorecard/validation": 0.0,
+ "scorecard/calibration": 0.0,
+ "decision_tree/validation": 0.0,
+ "decision_tree/calibration": 0.0,
+ "random_forest/validation": 5.551115123125783e-17,
+ "random_forest/calibration": 5.551115123125783e-17,
+ "hist_gradient_boosting/validation": 0.0,
+ "hist_gradient_boosting/calibration": 0.0,
+ "lightgbm/validation": 0.0,
+ "lightgbm/calibration": 0.0,
+ "catboost/validation": 0.0,
+ "catboost/calibration": 0.0,
+ "xgb_monotone/validation": 0.0,
+ "xgb_unconstrained/validation": 0.0
+}

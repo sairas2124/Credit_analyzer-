@@ -57,3 +57,8 @@
 | 2026-12-18 | Low/Medium split at the median PD of approved calibration-split applicants; checks on validation | Boundary not fitted on the rows that judge it |
 | 2026-12-18 | Margin of safety: severe = PD × 2 (hypothetical), budget = severe expected profit ≥ 0, smallest m on the calibration split | Brief margin-of-safety module; data hold no recession |
 | 2026-12-18 | Saved XGBoost models trimmed to their best iteration on load; future saves store only used trees | Phase 6 saved best + 50 rounds; Phase 6 metrics were unaffected |
+| 2026-12-18 | Phase 7 gate passed; margin 0.04, severe PD × 2, materiality 0.005 kept | User gave no changes |
+| 2026-12-18 | Phase 8 backtest windows W1–W5 fixed in config; selection_rule.md Addendum 1 clarifies measurement, before any Phase 8 result | Rule terms must be pinned down before results can bias them |
+| 2026-12-18 | selection_rule.md Addendum 1 items 7–8 (family = algorithm implementation; Step 3 tries simplest first), before results | Rule wording was ambiguous |
+| 2026-12-18 | **Champion xgb_monotone, challenger lightgbm, benchmark scorecard**, by the dated rule | Leader xgb_unconstrained replaced in Step 3: backtest gap 0.0039 < 0.005; profit diff not significant (selection_trace.json) |
+| 2026-12-18 | Champion margin of safety m = 0.1 copied into config before the test opens | Phase 7 policy definition |

@@ -71,3 +71,58 @@ Models of the same simplicity whose mean backtest AUCs are within 0.005 are comp
 * The approval cut-off. It comes from the loss economics in `configs/default.yaml` (Phase 7)
   and is the same PD for every model.
 * Phase 8A challengers (Tier B, survival, LGD). These are adopted only by a dated addendum.
+
+---
+## Addendum 1 — clarifications, 2026-12-18, written before any Phase 8 result existed
+These fix how the rule's terms are measured. They do not change any threshold.
+1. **Backtest windows** are fixed in `configs/default.yaml` → `backtest`: five
+   rolling-origin windows (W1–W5). Each refits the preprocessing pipeline and every model's
+   fixed settings on all non-test months up to its origin, skips one month, and scores the
+   next six months (W3 has five scored months plus the gap month 2016-07). No window touches
+   2017-09 or later.
+   * XGBoost uses its Phase 6 parameters with a fixed tree count (1,607 monotone, 1,980
+     unconstrained), so there is no early stopping on the scored window.
+   * Ranking (AUC) does not depend on the monotone Platt calibrator, so backtests measure raw
+     scores. Calibration evidence for G1–G2 comes from Phase 7 (`reports/calibration_metrics.csv`).
+2. **Known bias, disclosed:** the scored months of W1–W3 overlap the validation blocks of the
+   Phase 6 tuning folds (2015-05 → 2016-06). That gives the two XGBoost models a small
+   home-field advantage there. The scored months of W4 (2016-08 → 2017-01) lie inside the
+   validation split, where XGBoost's tree count was chosen by early stopping. W5 (2017-03 →
+   2017-08) overlaps that only in 2017-03. Its other months are the calibration split, which
+   was used only to fit monotone calibrators that do not change AUC. Step 2 uses all five
+   windows as the rule says; the decision memo also reports W5 alone as the cleanest check.
+3. **"Expected profit at the cut-off"** (Steps 3–4) is measured as **realised** 12-month profit
+   per unit of exposure on validation: observed defaults × the configured margin and LGD, at
+   the break-even cut-off. "Not lower beyond its 95% interval" means the 95% paired-bootstrap
+   interval of (simpler − leader) has an upper end ≥ 0.
+4. **G2**: the calibrated mean PD's 95% interval, or the ≤ 0.25 percentage-point gap, from
+   `calibration_metrics.csv`.
+5. **G3**: PSI with ten bins at train deciles of the calibrated PD. Train scores come from the
+   W4 refit, which uses exactly the train split's rows and settings. W4 must reproduce the
+   Phase 5 and 6 validation predictions; the code asserts this.
+6. **G5**: at the break-even cut-off, on validation, using calibrated PDs.
+7. **"Different family"** (challenger) means a different algorithm implementation:
+   * logistic scorecard
+   * single decision tree
+   * random forest
+   * scikit-learn histogram GB
+   * LightGBM
+   * CatBoost
+   * XGBoost (both variants form one family)
+
+   Read literally, the rule's own example ("if the scorecard wins, the best XGBoost variant is
+   the challenger") implies a boosting library counts as a family. This reading was fixed
+   before Phase 8 results.
+8. **Step 3 order:** simpler models are tried from the simplest upward. The first one meeting
+   both conditions replaces the leader.
+
+---
+## Addendum 2 — results record, 2026-12-18, written AFTER Phase 8 results (not a rule change)
+**Cost of monotone constraints (brief: state it here).** Monotone minus unconstrained XGBoost:
+* mean backtest AUC −0.0039 (0.7110 against 0.7149, `reports/model_comparison.csv`)
+* calibrated validation AUC −0.0042 [−0.0055, −0.0031]
+* realised profit at the cut-off −0.00015 per unit [−0.00037, +0.00008]
+  (`reports/tables/selection_trace.json`)
+
+Under the 0.005 materiality threshold, this cost is not material, so the rule selects the
+constrained model.

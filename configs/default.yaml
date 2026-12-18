@@ -132,7 +132,19 @@ economics:                # every value here is an ASSUMPTION unless flagged 'es
     loss_budget: "approved book's expected profit under the severe scenario >= 0 (no capital loss)"
     grid: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
     choose: smallest m in grid meeting the loss budget on the calibration set
-    value: null                # champion's value copied here after the Phase 8 selection (tables/margin_of_safety.csv)
+    value: 0.1                 # champion xgb_monotone, copied 2026-12-18 after Phase 8 selection, before the test set opens
+
+backtest:                 # Phase 8 rolling-origin backtests; fixed 2026-12-18 before any Phase 8 result
+  windows:                # train on every non-test month up to train_to, skip one month, score 6 months
+    - {name: W1, train_to: "2014-12", score_from: "2015-02", score_to: "2015-07"}
+    - {name: W2, train_to: "2015-06", score_from: "2015-08", score_to: "2016-01"}
+    - {name: W3, train_to: "2015-12", score_from: "2016-02", score_to: "2016-07"}
+    - {name: W4, train_to: "2016-06", score_from: "2016-08", score_to: "2017-01", reference: true}  # train = the train split
+    - {name: W5, train_to: "2017-01", score_from: "2017-03", score_to: "2017-08"}
+  tuning_overlap_windows: [W1, W2, W3]   # scoring months overlap Phase 6 tuning folds (2015-05 to 2016-06)
+  segments: [term_stratum, census_region]
+  vintage_min_defaults: 100   # per-month AUC reported only with at least this many defaults
+  max_score_month: "2017-08"  # hard stop: never past the calibration split
 
 calibration:               # Phase 7; rule fixed 2026-12-18 before any calibrated result
   methods: [platt, isotonic]

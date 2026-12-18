@@ -1,6 +1,6 @@
 # Gate report — Phase 5: Baselines (2026-12-17)
 
-**Status: awaiting "Gate passed".**
+**Status: GATE PASSED by user on 2026-12-18.**
 
 ## What was done
 * Fitted six models on the same out-of-time train split (1,116,432 loans, 36,754 defaults),

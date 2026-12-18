@@ -64,3 +64,14 @@ timestamp_utc,stage,seconds,peak_rss_mb
 2026-12-17T14:35:47+00:00,baselines:cmp_random_split,27.6,8703.9
 2026-12-17T14:36:19+00:00,baselines:cmp_train_from_2013,31.1,8703.9
 2026-12-17T14:36:56+00:00,baselines:cmp_core_plus_lender,37.2,8703.9
+2026-12-18T05:11:36+00:00,tune_xgb:load,15.2,10047.5
+2026-12-18T05:17:53+00:00,tune_xgb:load,15.94,9406.7
+2026-12-18T06:19:56+00:00,tune_xgb:study:monotone,3723.62,9406.7
+2026-12-18T07:35:43+00:00,tune_xgb:study:unconstrained,4546.8,9406.7
+2026-12-18T07:39:39+00:00,tune_xgb:final_fits,232.46,9406.7
+2026-12-18T07:43:21+00:00,tune_xgb:metrics,221.54,9406.7
+2026-12-18T07:44:24+00:00,tune_xgb:load,15.85,8788.7
+2026-12-18T08:18:53+00:00,tune_xgb:study:monotone,2068.59,8788.7
+2026-12-18T08:53:15+00:00,tune_xgb:study:unconstrained,2062.32,8788.7
+2026-12-18T08:57:16+00:00,tune_xgb:final_fits,237.79,8788.7
+2026-12-18T09:00:58+00:00,tune_xgb:metrics,221.89,8788.7

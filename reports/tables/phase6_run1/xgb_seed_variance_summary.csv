@@ -1,0 +1,5 @@
+,auc,auc,auc,auc,ks,ks,ks,ks,log_loss,log_loss,log_loss,log_loss,brier,brier,brier,brier,trees,trees,trees,trees
+,mean,std,min,max,mean,std,min,max,mean,std,min,max,mean,std,min,max,mean,std,min,max
+setting,,,,,,,,,,,,,,,,,,,,
+monotone,0.69867,0.00043,0.69842,0.69916,0.28368,0.00128,0.28269,0.28513,0.15396,3e-05,0.15393,0.15397,0.03609,0.0,0.03608,0.03609,1679.0,117.0,1607,1814
+unconstrained,0.70243,0.00021,0.70226,0.70266,0.29353,0.00054,0.29292,0.29396,0.15342,3e-05,0.15339,0.15344,0.03604,0.0,0.03604,0.03605,1928.33333,99.16821,1814,1991

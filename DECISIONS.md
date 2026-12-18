@@ -37,3 +37,12 @@
 | 2026-12-17 | Random-split comparison excludes test months | A plain random split would read test-period labels |
 | 2026-12-17 | Keep full train window | Train-from-2013 sensitivity is a tie: ΔAUC +0.0008 [−0.0006, +0.0022] |
 | 2026-12-17 | Scorecard LR uses alpha = 1/C | scikit-learn 1.10 deprecates C; identical fit |
+| 2026-12-18 | Phase 5 gate passed by user | — |
+| 2026-12-18 | Phase 6 tuning rule fixed in config before any trial: 3 expanding-window folds inside train (last 45% of rows, 1-month gap), pipeline refitted per fold, mean fold AUC with ties (≤0.0005) broken by log loss | Brief Phase 6; folds never see validation, calibration or test |
+| 2026-12-18 | 100 Optuna trials per constraint setting (monotone, unconstrained) | User gave no number; brief prefers ≥100 if time allows; probe measured ~33–48 s per trial (~2 h total) |
+| 2026-12-18 | XGBoost feature names sanitised ('<', '[', ']' replaced) | XGBoost rejects them; column order unchanged |
+| 2026-12-18 | Phase 6 run 1 (brief's ranges, 100 trials/setting) archived in reports/tables/phase6_run1/ | Best parameters at bounds: max_bin 64 (both), max_depth 8, reg_alpha and reg_lambda near max (monotone), learning_rate near min (unconstrained) |
+| 2026-12-18 | Run 2: widen max_depth→12, learning_rate→0.005, reg_alpha→100, reg_lambda→500, max_bin adds 16 and 32; 100 trials/setting, warm-started from run 1's top 5; tree cap stays 2,000 | Brief gate: "best parameters not at a search bound (or the bound widened)". Widening decided after seeing run-1 results, as the brief allows |
+| 2026-12-18 | Run 2 best parameters equal run-1 winners and sit inside every widened range | tables/xgb_bound_check.csv; widened regions no better on fold 1 (tables/xgb_widened_region_check.txt) |
+| 2026-12-18 | Search chart redrawn on fold-1 AUC, chosen trial marked by the selection rule | Pruned trials have no 3-fold mean; the first chart mixed the two measures |
+| 2026-12-18 | Both monotone and unconstrained XGBoost carried to Phase 7 | Phase 6 does not select; constraint cost −0.0042 [−0.0055, −0.0031] AUC goes to selection_rule.md |

@@ -1,0 +1,94 @@
+[stage] tune_xgb:load: 15.94s, peak RSS 9406.7 MB
+ fold  train_month_max  val_month_min  val_month_max  n_train  train_defaults  n_val  val_defaults
+    1            24182          24184          24188   547873           16092 170887          5652
+    2            24187          24189          24192   725546           21884 162870          5833
+    3            24191          24193          24197   884691           27533 199375          7997
+[stage] tune_xgb:study:monotone: 3723.62s, peak RSS 9406.7 MB
+[stage] tune_xgb:study:unconstrained: 4546.8s, peak RSS 9406.7 MB
+[stage] tune_xgb:final_fits: 232.46s, peak RSS 9406.7 MB
+[stage] tune_xgb:metrics: 221.54s, peak RSS 9406.7 MB
+setting        state   
+monotone       COMPLETE    83
+               PRUNED      17
+unconstrained  COMPLETE    82
+               PRUNED      18
+{
+ "monotone": {
+  "max_depth": 8,
+  "learning_rate": 0.013395209530706713,
+  "subsample": 0.5941248982294908,
+  "colsample_bytree": 0.9307741601117321,
+  "min_child_weight": 46.691986601746045,
+  "gamma": 1.9962129675070672,
+  "reg_alpha": 9.695211503567824,
+  "reg_lambda": 48.673673173952864,
+  "scale_pos_weight": "one",
+  "max_bin": 64,
+  "trial": 95,
+  "mean_cv_auc": 0.7215893587450343,
+  "mean_cv_log_loss": 0.14531048812229885
+ },
+ "unconstrained": {
+  "max_depth": 7,
+  "learning_rate": 0.010344082951701715,
+  "subsample": 0.6414202900260184,
+  "colsample_bytree": 0.8322929995349213,
+  "min_child_weight": 77.78406894817553,
+  "gamma": 1.9420797693268277,
+  "reg_alpha": 5.987201657075084,
+  "reg_lambda": 0.03083848534897404,
+  "scale_pos_weight": "one",
+  "max_bin": 64,
+  "trial": 69,
+  "mean_cv_auc": 0.7246863818711643,
+  "mean_cv_log_loss": 0.14486455579834356
+ }
+}
+      setting        parameter       best    low         high  position_in_range  at_bound
+     monotone        max_depth          8      2            8              1.000      True
+     monotone    learning_rate   0.013395   0.01          0.2              0.098     False
+     monotone        subsample   0.594125    0.5          1.0              0.188     False
+     monotone colsample_bytree   0.930774    0.4          1.0              0.885     False
+     monotone min_child_weight  46.691987      1          100              0.835     False
+     monotone            gamma   1.996213    0.0         10.0              0.200     False
+     monotone        reg_alpha   9.695212  0.001         10.0              0.997      True
+     monotone       reg_lambda  48.673673   0.01         50.0              0.997      True
+     monotone scale_pos_weight        one    one sqrt_neg_pos                NaN     False
+     monotone          max_bin         64     64          512              0.000      True
+unconstrained        max_depth          7      2            8              0.833     False
+unconstrained    learning_rate   0.010344   0.01          0.2              0.011      True
+unconstrained        subsample    0.64142    0.5          1.0              0.283     False
+unconstrained colsample_bytree   0.832293    0.4          1.0              0.720     False
+unconstrained min_child_weight  77.784069      1          100              0.945     False
+unconstrained            gamma    1.94208    0.0         10.0              0.194     False
+unconstrained        reg_alpha   5.987202  0.001         10.0              0.944     False
+unconstrained       reg_lambda   0.030838   0.01         50.0              0.132     False
+unconstrained scale_pos_weight        one    one sqrt_neg_pos                NaN     False
+unconstrained          max_bin         64     64          512              0.000      True
+            model    auc  auc_lo  auc_hi     ks  log_loss  brier    ece  mean_pd  observed_rate
+      xgb_default 0.6870  0.6817  0.6920 0.2676    0.1551 0.0362 0.0075   0.0307         0.0383
+     xgb_monotone 0.6984  0.6932  0.7034 0.2832    0.1540 0.0361 0.0081   0.0301         0.0383
+xgb_unconstrained 0.7027  0.6977  0.7076 0.2929    0.1534 0.0360 0.0077   0.0305         0.0383
+ phase5_scorecard 0.6572  0.6519  0.6625 0.2233    0.1574 0.0364 0.0070   0.0313         0.0383
+  phase5_lightgbm 0.6996  0.6944  0.7045 0.2843    0.1536 0.0361 0.0073   0.0310         0.0383
+                  auc                              ks                         log_loss                        brier                           trees                      
+                 mean     std     min     max    mean     std     min     max     mean  std     min     max    mean  std     min     max       mean       std   min   max
+setting                                                                                                                                                                  
+monotone       0.6987  0.0004  0.6984  0.6992  0.2837  0.0013  0.2827  0.2851   0.1540  0.0  0.1539  0.1540  0.0361  0.0  0.0361  0.0361  1679.0000  117.0000  1607  1814
+unconstrained  0.7024  0.0002  0.7023  0.7027  0.2935  0.0005  0.2929  0.2940   0.1534  0.0  0.1534  0.1534  0.0360  0.0  0.0360  0.0360  1928.3333   99.1682  1814  1991
+            model         reference   metric    diff  diff_lo  diff_hi
+     xgb_monotone       xgb_default      auc  0.0114   0.0091   0.0137
+     xgb_monotone       xgb_default log_loss -0.0011  -0.0014  -0.0008
+     xgb_monotone   phase5_lightgbm      auc -0.0012  -0.0028   0.0004
+     xgb_monotone   phase5_lightgbm log_loss  0.0004   0.0002   0.0005
+     xgb_monotone  phase5_scorecard      auc  0.0413   0.0376   0.0446
+     xgb_monotone  phase5_scorecard log_loss -0.0034  -0.0037  -0.0030
+xgb_unconstrained       xgb_default      auc  0.0157   0.0135   0.0179
+xgb_unconstrained       xgb_default log_loss -0.0017  -0.0019  -0.0014
+xgb_unconstrained   phase5_lightgbm      auc  0.0031   0.0019   0.0044
+xgb_unconstrained   phase5_lightgbm log_loss -0.0002  -0.0004  -0.0001
+xgb_unconstrained  phase5_scorecard      auc  0.0455   0.0416   0.0492
+xgb_unconstrained  phase5_scorecard log_loss -0.0040  -0.0044  -0.0036
+     xgb_monotone xgb_unconstrained      auc -0.0042  -0.0055  -0.0031
+     xgb_monotone xgb_unconstrained log_loss  0.0006   0.0005   0.0007
+exit 0

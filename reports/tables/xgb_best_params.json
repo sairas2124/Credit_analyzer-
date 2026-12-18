@@ -1,0 +1,42 @@
+{
+  "rule": "max mean fold AUC; within tie_auc_tolerance, lowest mean fold log loss",
+  "trials_per_setting": 100,
+  "best": {
+    "monotone": {
+      "max_depth": 8,
+      "learning_rate": 0.013395209530706713,
+      "subsample": 0.5941248982294908,
+      "colsample_bytree": 0.9307741601117321,
+      "min_child_weight": 46.691986601746045,
+      "gamma": 1.9962129675070672,
+      "reg_alpha": 9.695211503567824,
+      "reg_lambda": 48.673673173952864,
+      "scale_pos_weight": "one",
+      "max_bin": 64,
+      "trial": 1,
+      "mean_cv_auc": 0.7215893587450343,
+      "mean_cv_log_loss": 0.14531048812229885
+    },
+    "unconstrained": {
+      "max_depth": 7,
+      "learning_rate": 0.010344082951701715,
+      "subsample": 0.6414202900260184,
+      "colsample_bytree": 0.8322929995349213,
+      "min_child_weight": 77.78406894817553,
+      "gamma": 1.9420797693268277,
+      "reg_alpha": 5.987201657075084,
+      "reg_lambda": 0.03083848534897404,
+      "scale_pos_weight": "one",
+      "max_bin": 64,
+      "trial": 0,
+      "mean_cv_auc": 0.7246863818711643,
+      "mean_cv_log_loss": 0.14486455579834356
+    }
+  },
+  "final_trees": {
+    "xgb_default": 30,
+    "xgb_monotone": 1607,
+    "xgb_unconstrained": 1980
+  },
+  "scale_pos_weight_full_train": 5.419944264634665
+}

@@ -19,3 +19,6 @@ models/*.joblib
 
 # CatBoost training scratch output
 catboost_info/
+
+# XGBoost model binaries
+models/*.ubj

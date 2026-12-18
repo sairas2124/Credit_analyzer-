@@ -1,6 +1,6 @@
 PYTHON ?= python3.12
 
-.PHONY: setup smoke data target splits eda features baselines test reproduce
+.PHONY: setup smoke data target splits eda features baselines tune test reproduce
 
 PY := .venv/bin/python
 
@@ -49,8 +49,12 @@ features:
 baselines:
 	$(PY) -m src.baselines
 
+# Phase 6: XGBoost tuning on time folds, three seeds, paired comparisons
+tune:
+	$(PY) -m src.tune_xgb
+
 test:
 	$(PY) -m pytest -q | tee reports/test_log.txt
 
-reproduce: data target splits eda features baselines test
-	@echo "reproduce: Phases 0-5 rebuilt"
+reproduce: data target splits eda features baselines tune test
+	@echo "reproduce: Phases 0-6 rebuilt"

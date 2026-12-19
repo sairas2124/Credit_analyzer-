@@ -1,6 +1,6 @@
 # Gate report — Phase 10B: React app and release (2026-12-19)
 
-**Status: awaiting "Gate passed".** This is the last gate. Per the brief, the project is "done" only
+**Status: GATE PASSED by user on 2026-12-19** ("Get passed", read as "Gate passed"). Recommended defaults accepted: (1) `make reproduce` accepted as not run end to end (run later if the evidence is needed); (2) LendingClub extraction date accepted as "unknown"; (3) UI stubs accepted as test fixtures, not data records; (4) German Credit CI, per-applicant counterfactual panel and slim serving image accepted as out of scope. This was the last gate. Per the brief, the project is "done" only
 after you accept the misses listed in `reports/definition_of_done.md`.
 
 ## What was built

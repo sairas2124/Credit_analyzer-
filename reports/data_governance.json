@@ -13,7 +13,7 @@
     "upstream_lendingclub_terms": "unknown (not read)"
   },
   "extraction_date": {
-    "lendingclub_extract": "unknown",
+    "lendingclub_extract": "unknown (user accepted 2026-12-19, Phase 10B gate: no source documents it)",
     "snapshot_inferred": "approx. 2019-03 (latest last_pymnt_d; reports/tables/profile_hf_lc_accepted.json)",
     "kaggle_upload": "2019-04-10",
     "retrieved_by_this_project": "2026-12-17"
@@ -26,12 +26,11 @@
   },
   "personal_data_present": "Pseudonymous loan ids, 3-digit masked zip, state, free-text employment title and loan description (may contain personal details). No names, contact details or direct identifiers seen in the schema.",
   "handling": "data/ is git-ignored; free-text fields never enter models or logs.",
-  "open_decisions_for_user": [
-    "extraction_date.lendingclub_extract is unknown (no source documents it; snapshot inferred approx. 2019-03): accept as unknown? (asked at the Phase 10B gate)"
-  ],
+  "open_decisions_for_user": [],
   "primary_source": "hf_lc_accepted (user decision 2026-12-17); zenodo_lc_granting kept as reference",
   "bureau_max_age_days": "not_assessed (user decision 2026-12-19, Phase 10 gate: default accepted; historical data has no application-time bureau date)",
   "resolved_decisions": [
-    "bureau_max_age_days -> not_assessed (user, 2026-12-19, Phase 10 gate)"
+    "bureau_max_age_days -> not_assessed (user, 2026-12-19, Phase 10 gate)",
+    "extraction_date.lendingclub_extract -> unknown (user, 2026-12-19, Phase 10B gate)"
   ]
 }

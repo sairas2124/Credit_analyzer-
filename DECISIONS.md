@@ -100,3 +100,7 @@
 | 2026-12-19 | API image installs the full pinned requirements.txt (3.93 GB image) | Shared src/ modules import lightgbm/catboost/optuna; one pinned set matches the pickled bundles. A slimmer serving image needs import refactoring (not done) |
 | 2026-12-19 | Base images pinned by tag and digest: python 3.12.13-slim-bookworm, node 24.15.0-alpine3.22, nginx-unprivileged 1.30.6-alpine3.24 | Reproducible builds; the 1.29 nginx tag named first does not exist |
 | 2026-12-19 | Containers: non-root (uid 10001 / 101), read-only root filesystem, no-new-privileges, bundle mounted read-only by version, web port bound to 127.0.0.1 | Least privilege on a laptop |
+| 2026-12-19 | Phase 10B gate passed with defaults: `make reproduce` accepted as not run end to end | Every stage ran individually at its gate; a full run takes hours of CPU. Run later if the evidence is needed |
+| 2026-12-19 | LendingClub extraction date accepted as unknown | No source documents it; snapshot inferred approx. 2019-03 |
+| 2026-12-19 | UI stubs accepted as test fixtures, not data records | Labelled, never in reports; real-data agreement tested end to end |
+| 2026-12-19 | Out of scope: German Credit CI, per-applicant counterfactual panel, slim serving image | User accepted at the final gate |

@@ -1,0 +1,34 @@
+{
+  "version": "v0.9.0",
+  "model_name": "xgb_unconstrained",
+  "built_utc": "2026-12-19T04:26:22+00:00",
+  "git_commit": "8b26fec84da98b0b766f75f2ab89276f1f03cd96-dirty",
+  "best_iteration": 1980,
+  "calibrator_name": "platt_pooled",
+  "training_data_sha256": "3eae03c28fd9d2e8a076ebeb73507e8d4d0f44d90500decdb0936e0933d1f36a",
+  "config_sha256": "5f46eee75f3d2cc6aefc03cfeb6efef922c08513c2e66c81cfde3c09a7f7abc5",
+  "library_versions": {
+    "xgboost": "3.4.1",
+    "scikit-learn": "1.10.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "joblib": "1.6.0",
+    "python": "3.12.13"
+  },
+  "metrics_test": {
+    "auc": 0.7059877550603811,
+    "auc_lo": 0.7004482467017391,
+    "auc_hi": 0.711453279326501,
+    "ks": 0.29986435989890287,
+    "brier": 0.03529357824047555,
+    "ece": 0.0029288277841186673,
+    "cal_slope": 0.8891008719884391,
+    "cal_slope_lo": 0.8625421015333019,
+    "cal_slope_hi": 0.9144522390604352,
+    "mean_pd": 0.039473892794051675,
+    "observed_rate": 0.037432895387440844
+  },
+  "status": "drill_only (never approved for use)",
+  "bundle_sha256": "322afb7c86e46eaadda4c80fbe1baa73b6003ed0a9f40ac763e1df18963565d8",
+  "stores_applicant_rows": false
+}

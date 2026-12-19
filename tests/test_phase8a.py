@@ -51,6 +51,7 @@ def test_rule_flags_unseen_category_and_counts() -> None:
     assert f.flag_missing.tolist() == [False, False, True]
 
 
+@pytest.mark.needs_data
 def test_phase8a_outputs_and_no_test_rows() -> None:
     sp = pd.read_parquet(ROOT / "data" / "processed" / "splits.parquet", columns=["id", "split_oot"])
     test_ids = set(sp[sp.split_oot == "test"].id)

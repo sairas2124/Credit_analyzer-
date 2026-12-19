@@ -1,0 +1,3 @@
+dataset,target,loans,defaults,default_rate,mean_pd_12m,auc,auc_lo,auc_hi,label_agreement,reading
+"zenodo_lc_granting (same lender, same loans)",default_12m,56483,8320,0.1473009578103146,0.043641842600242474,0.687190753674621,0.6805191494538576,0.6938623578953844,0.9405307791724944,target-definition shift only; not an independent population; never used for tuning
+"zenodo_lc_granting (same lender, same loans)",zenodo_default,56483,11679,0.20677017863782024,0.043641842600242474,0.6880357433790891,0.6822778863592059,0.6937936003989723,0.9405307791724944,target-definition shift only; not an independent population; never used for tuning

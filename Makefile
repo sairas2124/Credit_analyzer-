@@ -1,6 +1,6 @@
 PYTHON ?= python3.12
 
-.PHONY: setup smoke data target splits eda features baselines tune calibrate select phase8a test reproduce
+.PHONY: setup smoke data target splits eda features baselines tune calibrate select phase8a phase9 phase9a bundle api openapi monitor rollback report validate test frontend-setup types up down e2e dashboard reproduce
 
 PY := .venv/bin/python
 
@@ -69,8 +69,63 @@ phase8a:
 	$(PY) -m src.reliability
 	$(PY) -m src.survival
 
+# Phase 9: the test set was opened once; --reproduce only re-checks the saved predictions
+phase9:
+	$(PY) -m src.final_test --reproduce
+	$(PY) -m src.explain
+	$(PY) -m src.audit
+
+# Phase 9A: portfolio, scenarios, policy on test (saved predictions), then the independent validator
+phase9a:
+	$(PY) -m src.portfolio
+	$(PY) -m validation.validate
+
+# Phase 10: serving bundle, API, monitoring, rollback, documents
+bundle:
+	$(PY) -m src.bundle
+
+api:
+	set -a; [ -f .env ] && . ./.env; set +a; $(PY) -m uvicorn api.main:app --host 127.0.0.1 --port 8000 --no-access-log
+
+openapi:
+	CREDIT_API_NO_AUTOLOAD=1 $(PY) -c "import json; from api.main import create_app; json.dump(create_app().openapi(), open('api/openapi.json','w'), indent=1)"
+
+monitor:
+	$(PY) -m src.monitor
+
+rollback:
+	@test -n "$(VERSION)" || (echo "usage: make rollback VERSION=v1.0.0" && exit 1)
+	$(PY) -m src.rollback --version $(VERSION)
+
+dashboard:
+	$(PY) -m src.dashboard_data
+
+report:
+	$(PY) -m src.render_docs
+
+validate:
+	$(PY) -m validation.validate
+
 test:
 	$(PY) -m pytest -q | tee reports/test_log.txt
+	@if [ -d frontend/node_modules ]; then cd frontend && npx vitest run | tee ../reports/frontend_test_log.txt; else echo "frontend tests skipped: run make frontend-setup"; fi
 
-reproduce: data target splits eda features baselines tune calibrate select phase8a test
-	@echo "reproduce: Phases 0-8A rebuilt"
+# Phase 10B: the React app and the Docker Compose stack
+frontend-setup:
+	cd frontend && npm ci --no-audit --no-fund
+
+types:
+	cd frontend && npm run gen:types
+
+up:
+	docker compose up -d --build --wait
+	@echo "app: http://127.0.0.1:$${WEB_PORT:-8080}  (API behind /api)"
+
+down:
+	docker compose down
+
+e2e:
+	cd frontend && npx playwright install chromium && npx playwright test 2>&1 | tee ../reports/e2e_log.txt
+
+reproduce: data target splits eda features baselines tune calibrate select phase8a phase9 phase9a bundle monitor dashboard report validate test
+	@echo "reproduce: Phases 0-10 rebuilt (API: make api)"

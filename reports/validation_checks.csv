@@ -1,0 +1,80 @@
+check,match,source,development,validator,abs_diff,tolerance
+test_predictions sha256 equals the opening log,True,test_open_log.json,,,,
+exactly one test_open entry in the access log,True,test_access_log.csv,1.0,1.0,,
+test loans,True,test_open_log.json,226512.0,226512.0,0.0,0.0
+test defaults,True,test_open_log.json,8479.0,8479.0,0.0,0.0
+catboost AUC,True,final_test_metrics.csv,0.699891877695341,0.699891877695341,0.0,1e-06
+catboost KS,True,final_test_metrics.csv,0.29185771926927107,0.29185771926927107,0.0,1e-06
+catboost Brier,True,final_test_metrics.csv,0.03537862215196116,0.03537862215196116,0.0,1e-06
+catboost log loss,True,final_test_metrics.csv,0.1506441139476014,0.1506441139476014,0.0,1e-06
+catboost ECE,True,final_test_metrics.csv,0.0032797820045261973,0.0032797820045261657,3.165870343657673e-17,1e-06
+catboost calibration slope,True,final_test_metrics.csv,0.8737860062618463,0.8737860664774504,6.021560405855553e-08,0.0001
+decision_tree AUC,True,final_test_metrics.csv,0.6432684151641552,0.6432684151641552,0.0,1e-06
+decision_tree KS,True,final_test_metrics.csv,0.2075716730231984,0.2075716730231984,0.0,1e-06
+decision_tree Brier,True,final_test_metrics.csv,0.03568133593350001,0.03568133593350001,0.0,1e-06
+decision_tree log loss,True,final_test_metrics.csv,0.15500018445428704,0.15500018445428704,0.0,1e-06
+decision_tree ECE,True,final_test_metrics.csv,0.002135470674384367,0.002135470674382052,2.314988478691049e-15,1e-06
+decision_tree calibration slope,True,final_test_metrics.csv,0.9278018219891655,0.9278018359895156,1.4000350101461834e-08,0.0001
+hist_gradient_boosting AUC,True,final_test_metrics.csv,0.7026683930752495,0.7026683930752495,0.0,1e-06
+hist_gradient_boosting KS,True,final_test_metrics.csv,0.29349893149101036,0.29349893149101036,0.0,1e-06
+hist_gradient_boosting Brier,True,final_test_metrics.csv,0.03534260325775418,0.03534260325775418,0.0,1e-06
+hist_gradient_boosting log loss,True,final_test_metrics.csv,0.1503128280345015,0.1503128280345015,0.0,1e-06
+hist_gradient_boosting ECE,True,final_test_metrics.csv,0.0028161211529637137,0.002816121152963623,9.063930161978817e-17,1e-06
+hist_gradient_boosting calibration slope,True,final_test_metrics.csv,0.8903727988786151,0.8903726036657226,1.9521289251756002e-07,0.0001
+lightgbm AUC,True,final_test_metrics.csv,0.7027384178891539,0.7027384178891539,0.0,1e-06
+lightgbm KS,True,final_test_metrics.csv,0.2942987078499675,0.2942987078499675,0.0,1e-06
+lightgbm Brier,True,final_test_metrics.csv,0.03534924238260776,0.03534924238260776,0.0,1e-06
+lightgbm log loss,True,final_test_metrics.csv,0.15034903119554374,0.15034903119554374,0.0,1e-06
+lightgbm ECE,True,final_test_metrics.csv,0.0030697471024640002,0.003069747102464014,1.3877787807814457e-17,1e-06
+lightgbm calibration slope,True,final_test_metrics.csv,0.8790411597965225,0.8790410405202427,1.1927627985297562e-07,0.0001
+random_forest AUC,True,final_test_metrics.csv,0.6877301791916299,0.6877301791916299,0.0,1e-06
+random_forest KS,True,final_test_metrics.csv,0.2763143434305087,0.2763143434305087,0.0,1e-06
+random_forest Brier,True,final_test_metrics.csv,0.035405166893059316,0.035405166893059316,0.0,1e-06
+random_forest log loss,True,final_test_metrics.csv,0.15151307622065574,0.15151307622065574,0.0,1e-06
+random_forest ECE,True,final_test_metrics.csv,0.0015034182566475121,0.0015034182566476225,1.1037178115902435e-16,1e-06
+random_forest calibration slope,True,final_test_metrics.csv,0.9607290741355767,0.9607289234003686,1.5073520809316676e-07,0.0001
+scorecard AUC,True,final_test_metrics.csv,0.6630293118981087,0.6630293118981087,0.0,1e-06
+scorecard KS,True,final_test_metrics.csv,0.23914409848359064,0.23914409848359064,0.0,1e-06
+scorecard Brier,True,final_test_metrics.csv,0.035592833474845806,0.035592833474845806,0.0,1e-06
+scorecard log loss,True,final_test_metrics.csv,0.1537271323391883,0.1537271323391883,0.0,1e-06
+scorecard ECE,True,final_test_metrics.csv,0.0022911401979287807,0.0022911401979287096,7.112366251504909e-17,1e-06
+scorecard calibration slope,True,final_test_metrics.csv,0.9419706189441227,0.9419704715785001,1.473656225936537e-07,0.0001
+xgb_monotone AUC,True,final_test_metrics.csv,0.7020607372079017,0.7020607372079017,0.0,1e-06
+xgb_monotone KS,True,final_test_metrics.csv,0.29478130433828265,0.29478130433828265,0.0,1e-06
+xgb_monotone Brier,True,final_test_metrics.csv,0.03533827111375777,0.03533827111375777,0.0,1e-06
+xgb_monotone log loss,True,final_test_metrics.csv,0.15036116646135697,0.15036116646135697,0.0,1e-06
+xgb_monotone ECE,True,final_test_metrics.csv,0.002760457391922973,0.002760457391922973,0.0,1e-06
+xgb_monotone calibration slope,True,final_test_metrics.csv,0.8865804761391752,0.8865804283431965,4.779597873039165e-08,0.0001
+xgb_unconstrained AUC,True,final_test_metrics.csv,0.7059877550603811,0.7059877550603811,0.0,1e-06
+xgb_unconstrained KS,True,final_test_metrics.csv,0.29986435989890287,0.29986435989890287,0.0,1e-06
+xgb_unconstrained Brier,True,final_test_metrics.csv,0.03529357824047555,0.03529357824047555,0.0,1e-06
+xgb_unconstrained log loss,True,final_test_metrics.csv,0.14992618791912296,0.14992618791912296,0.0,1e-06
+xgb_unconstrained ECE,True,final_test_metrics.csv,0.0029288277841186673,0.0029288277841186673,0.0,1e-06
+xgb_unconstrained calibration slope,True,final_test_metrics.csv,0.8891008719884391,0.8891008646842221,7.30421700900763e-09,0.0001
+break-even PD,True,economics.json,0.04233501010254075,0.04233501010254075,0.0,1e-06
+Phase 9 policy share approve,True,final_test_policy.csv,0.5225506816415907,0.5225506816415907,0.0,1e-06
+Phase 9 policy share refer,True,final_test_policy.csv,0.10949088789997881,0.10949088789997881,0.0,1e-06
+Phase 9 policy share decline,True,final_test_policy.csv,0.36795843045843046,0.36795843045843046,0.0,1e-06
+Phase 9A policy approval (with OOD refer),True,policy_tradeoff.csv,0.5134783146146783,0.5134783146146783,0.0,1e-06
+Phase 9A bad rate among approved,True,policy_tradeoff.csv,0.019680334281955824,0.019680334281955824,0.0,1e-06
+portfolio expected-loss rate (all test loans),True,portfolio_summary.csv,0.035356675376514074,0.035356675376514074,0.0,1e-06
+portfolio expected-loss rate (approved book),True,portfolio_summary.csv,0.01592461694140519,0.01592461694140519,0.0,1e-06
+band Low observed default rate,True,final_test_bands.csv,0.013496027379037621,0.013496027379037621,0.0,1e-06
+band Medium observed default rate,True,final_test_bands.csv,0.03233655901879149,0.03233655901879149,0.0,1e-06
+band High observed default rate,True,final_test_bands.csv,0.06963217600550017,0.06963217600550017,0.0,1e-06
+active bundle is the champion v1.0.0,True,models/bundles/ACTIVE,,,,
+bundle v0.9.0 sha256 equals registry,True,model_registry.json,,,,
+bundle v0.9.0 not marked approved or validated,True,model_registry.json,,,,
+bundle v0.9.0 AUC metadata equals test metrics,True,metadata.json,0.7059877550603811,0.7059877550603811,0.0,1e-06
+bundle v0.9.0 stores no applicant rows,True,metadata.json,,,,
+bundle v1.0.0 sha256 equals registry,True,model_registry.json,,,,
+bundle v1.0.0 not marked approved or validated,True,model_registry.json,,,,
+bundle v1.0.0 AUC metadata equals test metrics,True,metadata.json,0.7020607372079017,0.7020607372079017,0.0,1e-06
+bundle v1.0.0 stores no applicant rows,True,metadata.json,,,,
+dashboard: approval at break-even (PD <= break-even),True,dashboard/cutoff_grid.csv,0.6789353323444233,0.6789353323444233,0.0,1e-06
+dashboard: approval at break-even equals final_test_metrics,True,final_test_metrics.csv,0.6789353323444233,0.6789353323444233,0.0,0.001
+dashboard: bad rate among approved at break-even,True,dashboard/cutoff_grid.csv,0.022206038221696242,0.022206038221696242,0.0,1e-06
+dashboard: confusion true positives at break-even,True,dashboard/curves_test.json,5064.0,5064.0,0.0,0.0
+dashboard: confusion cells add up to test loans,True,dashboard/curves_test.json,226512.0,226512.0,0.0,0.0
+rollback drill passed,True,rollback_drill.md,,,,
+sign-off still validation_pending (no self-signing),True,validation_signoff.md,,,,

@@ -27,7 +27,11 @@
   "personal_data_present": "Pseudonymous loan ids, 3-digit masked zip, state, free-text employment title and loan description (may contain personal details). No names, contact details or direct identifiers seen in the schema.",
   "handling": "data/ is git-ignored; free-text fields never enter models or logs.",
   "open_decisions_for_user": [
-    "bureau_max_age_days: no bureau date in the data; proposed default not_applicable to historical data, to be set before Phase 10 API work"
+    "extraction_date.lendingclub_extract is unknown (no source documents it; snapshot inferred approx. 2019-03): accept as unknown? (asked at the Phase 10B gate)"
   ],
-  "primary_source": "hf_lc_accepted (user decision 2026-12-17); zenodo_lc_granting kept as reference"
+  "primary_source": "hf_lc_accepted (user decision 2026-12-17); zenodo_lc_granting kept as reference",
+  "bureau_max_age_days": "not_assessed (user decision 2026-12-19, Phase 10 gate: default accepted; historical data has no application-time bureau date)",
+  "resolved_decisions": [
+    "bureau_max_age_days -> not_assessed (user, 2026-12-19, Phase 10 gate)"
+  ]
 }

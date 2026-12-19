@@ -1,0 +1,18 @@
+# Phase 9A stress scenarios, fixed 2026-12-19 before any 9A result.
+# ALL SCENARIOS ARE HYPOTHETICAL. Severity is NOT anchored to any published supervisory scenario
+# (none was opened or cited). The model learned differences between borrowers, not how the
+# economy works: a feature shock shows the model's sensitivity, not a forecast.
+label: hypothetical
+anchored_to_supervisory_scenario: none
+scenarios:
+  baseline: {income_pct: 0,   rate_pp: 0, emp_years: 0,  dti_points: 0, loan_amount_pct: 0}
+  moderate: {income_pct: -10, rate_pp: 2, emp_years: -2, dti_points: 3, loan_amount_pct: 10}
+  severe:   {income_pct: -20, rate_pp: 4, emp_years: -5, dti_points: 6, loan_amount_pct: 20}
+channels:
+  income_pct: "annual_inc x (1 + pct/100); dti rises as debt payments / lower income (linked)"
+  rate_pp: "int_rate + pp; installment recomputed by the annuity formula. Rate is NOT a PD-model input (lender-set), so it acts only through affordability (payment-to-income)"
+  emp_years: "employment length shortened by n years, floored at '< 1 year'; missing stays missing"
+  dti_points: "dti + points (higher expenses / other debt payments)"
+  loan_amount_pct: "loan_amnt x (1 + pct/100); installment scales with it; ratios recomputed"
+not_shocked:
+  lgd: "flat 0.905 (Phase 8A: no application-time driver beats flat LGD), unchanged in every scenario"

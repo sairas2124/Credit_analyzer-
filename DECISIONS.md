@@ -70,3 +70,33 @@
 | 2026-12-18 | OOD flag kept as a referral trigger although only weakly informative | Governance use (brief); evidence reported as weak |
 | 2026-12-18 | Phase 8A gate passed; no macro series; lifetime PD stays assumption_based | User gave no changes |
 | 2026-12-18 | Phase 9 settings fixed in config before the test opening | Every analysis choice is made before test results exist |
+| 2026-12-18 | Test set opened once (all 8 frozen models); dry run on calibration split first | CLAUDE.md rule 5; test_open_log.json |
+| 2026-12-18 | Counter-intuitive reasons flagged for analyst review, not suppressed | Reasons must be accurate to the model; 23.4% of declined/referred affected |
+| 2026-12-19 | No supplementary read of test loss columns; loss on test = not run | User did not approve the read |
+| 2026-12-19 | PD interval withdrawn (not published) | Test coverage 0.65 vs nominal 0.95; publish rule requires measured coverage near nominal |
+| 2026-12-19 | Missing key inputs must route to refer in the API | Stress: setting income, dti or inquiries missing LOWERS mean PD |
+| 2026-12-19 | reason_codes.csv kept out of git | Row-level applicant data |
+| 2026-12-19 | Phase 9 gate passed; slope 0.887 accepted as known weakness; no supplementary test read | User defaults |
+| 2026-12-19 | Phase 9A settings and scenario_definitions.yaml fixed before 9A results | Scenarios hypothetical, unanchored |
+| 2026-12-19 | OOD flag applied as policy rule line 4 (refer) in 9A evaluation | Rule defined in Phase 7; flag available since 8A; m unchanged |
+| 2026-12-19 | Default correlation estimated on development data only; assumed grid shown alongside | Estimate from a benign 34-month window is very low (~0.002) |
+| 2026-12-19 | validation/validate.py added; imports nothing from src | Brief: development and validation kept apart |
+| 2026-12-19 | Phase 9A gate passed; income policy gap accepted (option a), disclosed, legal review flagged | User default |
+| 2026-12-19 | fastapi/uvicorn/httpx added (no existing package changed version) | Phase 10 API |
+| 2026-12-19 | Serving bundles v1.0.0 (champion) and v0.9.0 (drill only) in models/bundles/, intended to be committed (~23 MB) | API must start from a fresh clone without data/ |
+| 2026-12-19 | Missing key inputs route to refer (policy_rule); PD interval not published; OOD -> refer | Phase 9 findings |
+| 2026-12-19 | Override = final decision differs from score-only recommendation (approve if PD <= break-even) | Referral rule needs a defined baseline |
+| 2026-12-19 | bureau_max_age_days left null: staleness returned as not_assessed | Open governance decision for the user |
+| 2026-12-19 | Data-dependent tests skip in a fresh clone (needs_data marker) | data/ is never committed |
+| 2026-12-19 | Phase 10 gate passed. Defaults: commit models/bundles; no real-row test fixture (golden-record API tests skip in a clone); bureau staleness stays not_assessed | User gate decision |
+| 2026-12-19 | Charts: Recharts (not ECharts) | React-native components, typed props and small API surface; enough for line/bar/scatter/error bars; interactive tooltips, legends, model toggles. ECharts would add a canvas wrapper for no needed feature |
+| 2026-12-19 | Dashboard curves pre-computed in Python (src/dashboard_data.py -> reports/dashboard/) | React only plots; ROC/PR points, confusion matrices, reliability bins and the cut-off grid come from the frozen test predictions (logged in test_access_log.csv, no re-scoring) |
+| 2026-12-19 | /policy/simulate also serves the saved PD cut-off grid (cutoff_pd) | The slider must call the API; the grid is fixed in configs/default.yaml phase10b before the file was built |
+| 2026-12-19 | Golden records: 20 real calibration-split rows, stratified 8/6/6 by Phase 7 PD region (config api.golden_records_strata) | Brief asks 20; random 20 held no referral, which left the referral workflow untested |
+| 2026-12-19 | API returns 503 when the bundle cannot load (was a startup crash) | Brief: 503 when the model is not loaded; needed for health checks and UI banners |
+| 2026-12-19 | Response models for every route; frontend types generated from api/openapi.json | Brief: the frontend generates its types from openapi.json |
+| 2026-12-19 | Frontend component tests use labelled UI stubs (PD 0.5, score 500, "UI stub" text) | Not data records and never in reports; real-data agreement is tested end to end on golden records. Avoids committing real rows (Phase 10 decision) |
+| 2026-12-19 | API key entered in the page header, memory only | No browser storage of keys or applicant data (tested) |
+| 2026-12-19 | API image installs the full pinned requirements.txt (3.93 GB image) | Shared src/ modules import lightgbm/catboost/optuna; one pinned set matches the pickled bundles. A slimmer serving image needs import refactoring (not done) |
+| 2026-12-19 | Base images pinned by tag and digest: python 3.12.13-slim-bookworm, node 24.15.0-alpine3.22, nginx-unprivileged 1.30.6-alpine3.24 | Reproducible builds; the 1.29 nginx tag named first does not exist |
+| 2026-12-19 | Containers: non-root (uid 10001 / 101), read-only root filesystem, no-new-privileges, bundle mounted read-only by version, web port bound to 127.0.0.1 | Least privilege on a laptop |

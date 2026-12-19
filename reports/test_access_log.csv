@@ -6,3 +6,7 @@ timestamp_utc,phase,action,detail,git_commit
 2026-12-17T14:07:13+00:00,2,split_counts,"loan and default counts with Wilson interval for the test months; no features, no model",71acea0f544a442e5f83d532494b4d841ccf69f1-dirty
 2026-12-17T14:07:15+00:00,2,feature_psi,"feature distributions of 99 eligible columns in test months; no labels, no model",71acea0f544a442e5f83d532494b4d841ccf69f1-dirty
 2026-12-18T15:02:51+00:00,9,test_open,ONE opening: all 8 frozen models scored with labels -> data/processed/test_predictions.parquet; see reports/test_open_log.json,cfeac46e49b0efdad36947628377def77b678a55-dirty
+2026-12-19T03:47:29+00:00,9,phase9_analysis,"test features re-read with label masked; labels from test_predictions.parquet; fairness, stress, counterfactuals, reliability, survival-12m, transfer",8b26fec84da98b0b766f75f2ab89276f1f03cd96-dirty
+2026-12-19T04:16:00+00:00,9,phase9a_analysis,"test features re-read with label masked (scenarios, OOD); labels only from test_predictions.parquet",8b26fec84da98b0b766f75f2ab89276f1f03cd96-dirty
+2026-12-19T06:09:57+00:00,10,dashboard_curves,"labels only from test_predictions.parquet (frozen); ROC/PR, confusion, reliability, cut-off grid; no re-scoring",8b26fec84da98b0b766f75f2ab89276f1f03cd96-dirty
+2026-12-19T06:19:19+00:00,10,dashboard_curves,"labels only from test_predictions.parquet (frozen); ROC/PR, confusion, reliability, cut-off grid; no re-scoring",8b26fec84da98b0b766f75f2ab89276f1f03cd96-dirty

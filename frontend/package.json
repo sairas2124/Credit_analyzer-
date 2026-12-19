@@ -1,0 +1,40 @@
+{
+  "name": "credit-risk-frontend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "React app for the credit-risk PD API (research prototype). Formats and plots API responses and saved reports; computes nothing official.",
+  "scripts": {
+    "gen:types": "openapi-typescript ../api/openapi.json -o src/api/schema.d.ts",
+    "check:types": "openapi-typescript ../api/openapi.json -o /tmp/schema.check.d.ts && diff -q /tmp/schema.check.d.ts src/api/schema.d.ts",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "papaparse": "5.7.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-is": "19.3.1",
+    "react-router-dom": "7.18.8",
+    "recharts": "3.11.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "@testing-library/jest-dom": "8.0.0",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.15",
+    "@types/node": "24.19.5",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "jsdom": "31.3.0",
+    "openapi-typescript": "7.13.0",
+    "typescript": "5.9.3",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

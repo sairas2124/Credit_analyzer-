@@ -20,6 +20,7 @@ def train_months() -> np.ndarray:
     return s[s.split_oot == "train"].issue_month_idx.values
 
 
+@pytest.mark.needs_data
 def test_folds_expand_forward_with_gap(train_months) -> None:
     folds = time_folds(train_months, CFG)
     assert len(folds) == CFG["tuning"]["cv_folds"] >= 3

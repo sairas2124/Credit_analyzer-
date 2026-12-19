@@ -46,6 +46,7 @@ def test_thin_stratum_is_never_filled_by_another_calibrator() -> None:
     assert np.isfinite(out[0]) and np.isnan(out[1:]).all()              # no pooled or neighbouring fill
 
 
+@pytest.mark.needs_data
 def test_saved_calibrators_were_fitted_on_calibration_rows_only() -> None:
     sp = pd.read_parquet(ROOT / "data" / "processed" / "splits.parquet", columns=["split_oot"])
     n_cal = int((sp.split_oot == "calibration").sum())

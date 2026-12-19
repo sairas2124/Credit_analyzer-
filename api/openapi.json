@@ -1,0 +1,2832 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Credit-risk PD API (research prototype)",
+  "description": "Research prototype built on 2007-2018 LendingClub loans. Not a lending decision, not financial advice, not validated by any named human, and no regulatory compliance is claimed. Any real lending use needs legal and regulatory review.",
+  "version": "v1.0.0"
+ },
+ "paths": {
+  "/": {
+   "get": {
+    "tags": [
+     "info"
+    ],
+    "summary": "Root",
+    "operationId": "root__get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "tags": [
+     "info"
+    ],
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/model-info": {
+   "get": {
+    "tags": [
+     "info"
+    ],
+    "summary": "Model Info",
+    "operationId": "model_info_model_info_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelInfo"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/feature-importance": {
+   "get": {
+    "tags": [
+     "info"
+    ],
+    "summary": "Feature Importance",
+    "operationId": "feature_importance_feature_importance_get",
+    "parameters": [
+     {
+      "name": "top",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 20,
+       "title": "Top"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FeatureImportance"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/policy/simulate": {
+   "get": {
+    "tags": [
+     "info"
+    ],
+    "summary": "Policy Simulate",
+    "description": "Saved test-set evaluations only: either the full policy at a margin of safety (policy_tradeoff.csv)\nor the PD cut-off alone (dashboard/cutoff_grid.csv). Nothing is computed here.",
+    "operationId": "policy_simulate_policy_simulate_get",
+    "parameters": [
+     {
+      "name": "margin_of_safety",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Margin Of Safety"
+      }
+     },
+     {
+      "name": "cutoff_pd",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "number"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cutoff Pd"
+      }
+     },
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PolicySimulation"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reports/{name}": {
+   "get": {
+    "tags": [
+     "info"
+    ],
+    "summary": "Report",
+    "operationId": "report_reports__name__get",
+    "parameters": [
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Name"
+      }
+     },
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/predict": {
+   "post": {
+    "tags": [
+     "scoring"
+    ],
+    "summary": "Predict",
+    "operationId": "predict_predict_post",
+    "parameters": [
+     {
+      "name": "regulatory_mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "nepal_nfrs9",
+          "basel_irb",
+          "ifrs9",
+          "cecl"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Regulatory Mode"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Applicant"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Prediction"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/predict/explain": {
+   "post": {
+    "tags": [
+     "scoring"
+    ],
+    "summary": "Predict Explain",
+    "operationId": "predict_explain_predict_explain_post",
+    "parameters": [
+     {
+      "name": "regulatory_mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "nepal_nfrs9",
+          "basel_irb",
+          "ifrs9",
+          "cecl"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Regulatory Mode"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Applicant"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Prediction"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/predict/batch": {
+   "post": {
+    "tags": [
+     "scoring"
+    ],
+    "summary": "Predict Batch",
+    "operationId": "predict_batch_predict_batch_post",
+    "parameters": [
+     {
+      "name": "regulatory_mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "nepal_nfrs9",
+          "basel_irb",
+          "ifrs9",
+          "cecl"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Regulatory Mode"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "type": "array",
+        "items": {
+         "$ref": "#/components/schemas/Applicant"
+        },
+        "maxItems": 1000
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/BatchResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/what-if": {
+   "post": {
+    "tags": [
+     "scoring"
+    ],
+    "summary": "What If",
+    "operationId": "what_if_what_if_post",
+    "parameters": [
+     {
+      "name": "regulatory_mode",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "nepal_nfrs9",
+          "basel_irb",
+          "ifrs9",
+          "cecl"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Regulatory Mode"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WhatIfRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/WhatIfResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reassess": {
+   "post": {
+    "tags": [
+     "scoring"
+    ],
+    "summary": "Reassess",
+    "operationId": "reassess_reassess_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     }
+    }
+   }
+  },
+  "/referrals": {
+   "get": {
+    "tags": [
+     "referrals"
+    ],
+    "summary": "List Referrals",
+    "operationId": "list_referrals_referrals_get",
+    "parameters": [
+     {
+      "name": "status",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferralList"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/referrals/{request_id}": {
+   "get": {
+    "tags": [
+     "referrals"
+    ],
+    "summary": "Get Referral",
+    "operationId": "get_referral_referrals__request_id__get",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Request Id"
+      }
+     },
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReferralDetail"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/referrals/{request_id}/resolve": {
+   "post": {
+    "tags": [
+     "referrals"
+    ],
+    "summary": "Resolve",
+    "operationId": "resolve_referrals__request_id__resolve_post",
+    "parameters": [
+     {
+      "name": "request_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Request Id"
+      }
+     },
+     {
+      "name": "x-api-key",
+      "in": "header",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Api-Key"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ResolveRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Referral"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "BatchResult": {
+    "properties": {
+     "request_id": {
+      "type": "string",
+      "title": "Request Id"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "results": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Results"
+     },
+     "errors": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Errors"
+     }
+    },
+    "type": "object",
+    "required": [
+     "request_id",
+     "rows",
+     "results",
+     "errors"
+    ],
+    "title": "BatchResult"
+   },
+   "DataAsOf": {
+    "properties": {
+     "latest_issue_month": {
+      "type": "string",
+      "title": "Latest Issue Month"
+     },
+     "retrieved": {
+      "type": "string",
+      "title": "Retrieved"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "latest_issue_month",
+     "retrieved",
+     "note"
+    ],
+    "title": "DataAsOf"
+   },
+   "FeatureImportance": {
+    "properties": {
+     "source": {
+      "type": "string",
+      "title": "Source"
+     },
+     "features": {
+      "items": {
+       "$ref": "#/components/schemas/ImportanceRow"
+      },
+      "type": "array",
+      "title": "Features"
+     }
+    },
+    "type": "object",
+    "required": [
+     "source",
+     "features"
+    ],
+    "title": "FeatureImportance"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Health": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "bundle_status": {
+      "type": "string",
+      "title": "Bundle Status"
+     }
+    },
+    "type": "object",
+    "required": [
+     "status",
+     "model_version",
+     "bundle_status"
+    ],
+    "title": "Health"
+   },
+   "ImportanceRow": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "mean_abs_shap": {
+      "type": "number",
+      "title": "Mean Abs Shap"
+     },
+     "rank_gain": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Gain"
+     },
+     "rank_permutation_auc_drop_validation": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rank Permutation Auc Drop Validation"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "label",
+     "group",
+     "mean_abs_shap"
+    ],
+    "title": "ImportanceRow"
+   },
+   "ModelInfo": {
+    "properties": {
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "model_name": {
+      "type": "string",
+      "title": "Model Name"
+     },
+     "status": {
+      "type": "string",
+      "title": "Status"
+     },
+     "built_utc": {
+      "type": "string",
+      "title": "Built Utc"
+     },
+     "metrics_test": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Metrics Test"
+     },
+     "break_even_pd": {
+      "type": "number",
+      "title": "Break Even Pd"
+     },
+     "margin_of_safety": {
+      "type": "number",
+      "title": "Margin Of Safety"
+     },
+     "approve_pd_max": {
+      "type": "number",
+      "title": "Approve Pd Max"
+     },
+     "bands_pd_from": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Bands Pd From"
+     },
+     "regulatory_mode": {
+      "type": "string",
+      "title": "Regulatory Mode"
+     },
+     "compliance_claim": {
+      "type": "string",
+      "title": "Compliance Claim"
+     },
+     "validation": {
+      "type": "string",
+      "title": "Validation"
+     },
+     "pd_interval": {
+      "type": "string",
+      "title": "Pd Interval"
+     },
+     "known_weaknesses": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Known Weaknesses"
+     },
+     "feature_schema": {
+      "additionalProperties": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "object",
+      "title": "Feature Schema"
+     },
+     "data_as_of": {
+      "$ref": "#/components/schemas/DataAsOf"
+     },
+     "tier_b_available": {
+      "type": "boolean",
+      "title": "Tier B Available"
+     },
+     "monitoring_thresholds": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Monitoring Thresholds"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "model_version",
+     "model_name",
+     "status",
+     "built_utc",
+     "metrics_test",
+     "break_even_pd",
+     "margin_of_safety",
+     "approve_pd_max",
+     "bands_pd_from",
+     "regulatory_mode",
+     "compliance_claim",
+     "validation",
+     "pd_interval",
+     "known_weaknesses",
+     "feature_schema",
+     "data_as_of",
+     "tier_b_available",
+     "monitoring_thresholds",
+     "disclaimer"
+    ],
+    "title": "ModelInfo"
+   },
+   "PolicySimulation": {
+    "properties": {
+     "label": {
+      "type": "string",
+      "title": "Label"
+     },
+     "approval_rate": {
+      "type": "number",
+      "title": "Approval Rate"
+     },
+     "bad_rate_approved": {
+      "type": "number",
+      "title": "Bad Rate Approved"
+     }
+    },
+    "additionalProperties": true,
+    "type": "object",
+    "required": [
+     "label",
+     "approval_rate",
+     "bad_rate_approved"
+    ],
+    "title": "PolicySimulation"
+   },
+   "Prediction": {
+    "properties": {
+     "request_id": {
+      "type": "string",
+      "title": "Request Id"
+     },
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "pd": {
+      "type": "number",
+      "title": "Pd"
+     },
+     "pd_raw_model": {
+      "type": "number",
+      "title": "Pd Raw Model"
+     },
+     "score": {
+      "type": "number",
+      "title": "Score"
+     },
+     "band": {
+      "type": "string",
+      "enum": [
+       "Low",
+       "Medium",
+       "High"
+      ],
+      "title": "Band"
+     },
+     "decision": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "refer",
+       "decline"
+      ],
+      "title": "Decision"
+     },
+     "referral_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referral Reason"
+     },
+     "referral_reasons_all": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Referral Reasons All"
+     },
+     "committee_queue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Committee Queue"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "reasons_raise": {
+      "items": {
+       "$ref": "#/components/schemas/Reason"
+      },
+      "type": "array",
+      "title": "Reasons Raise"
+     },
+     "reasons_lower": {
+      "items": {
+       "$ref": "#/components/schemas/Reason"
+      },
+      "type": "array",
+      "title": "Reasons Lower"
+     },
+     "applicant_sentence": {
+      "type": "string",
+      "title": "Applicant Sentence"
+     },
+     "affordability_status": {
+      "type": "string",
+      "enum": [
+       "ok",
+       "stretched",
+       "unaffordable",
+       "not_assessable"
+      ],
+      "title": "Affordability Status"
+     },
+     "payment_to_income_pct": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment To Income Pct"
+     },
+     "reliability": {
+      "type": "string",
+      "enum": [
+       "normal",
+       "review"
+      ],
+      "title": "Reliability"
+     },
+     "calibration_status": {
+      "type": "string",
+      "title": "Calibration Status"
+     },
+     "feature_tier": {
+      "type": "string",
+      "const": "A",
+      "title": "Feature Tier"
+     },
+     "data_staleness_warning": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data Staleness Warning"
+     },
+     "sicr_flag": {
+      "type": "string",
+      "const": "not_assessed",
+      "title": "Sicr Flag"
+     },
+     "expected_loss": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Expected Loss"
+     },
+     "regulatory": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Regulatory"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Warnings"
+     },
+     "pd_interval": {
+      "type": "null",
+      "title": "Pd Interval"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     },
+     "shap_log_odds": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "number"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shap Log Odds"
+     },
+     "shap_base_log_odds": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Shap Base Log Odds"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "request_id",
+     "model_version",
+     "pd",
+     "pd_raw_model",
+     "score",
+     "band",
+     "decision",
+     "referral_reason",
+     "referral_reasons_all",
+     "committee_queue",
+     "reasons_raise",
+     "reasons_lower",
+     "applicant_sentence",
+     "affordability_status",
+     "payment_to_income_pct",
+     "reliability",
+     "calibration_status",
+     "feature_tier",
+     "data_staleness_warning",
+     "sicr_flag",
+     "expected_loss",
+     "regulatory",
+     "warnings",
+     "pd_interval",
+     "disclaimer"
+    ],
+    "title": "Prediction"
+   },
+   "Reason": {
+    "properties": {
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "group": {
+      "type": "string",
+      "title": "Group"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text"
+     },
+     "shap_log_odds": {
+      "type": "number",
+      "title": "Shap Log Odds"
+     }
+    },
+    "type": "object",
+    "required": [
+     "feature",
+     "group",
+     "text",
+     "shap_log_odds"
+    ],
+    "title": "Reason"
+   },
+   "Referral": {
+    "properties": {
+     "seq": {
+      "type": "integer",
+      "title": "Seq"
+     },
+     "ts_utc": {
+      "type": "string",
+      "title": "Ts Utc"
+     },
+     "event": {
+      "type": "string",
+      "title": "Event"
+     },
+     "request_id": {
+      "type": "string",
+      "title": "Request Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "resolved"
+      ],
+      "title": "Status"
+     },
+     "history": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "History"
+     },
+     "model_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Version"
+     },
+     "model_decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Decision"
+     },
+     "score_only_recommendation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score Only Recommendation"
+     },
+     "final_decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Decision"
+     },
+     "referral_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referral Reason"
+     },
+     "referral_reasons_all": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referral Reasons All"
+     },
+     "committee_queue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Committee Queue"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "band": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band"
+     },
+     "pd": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pd"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "reason_features": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason Features"
+     },
+     "reviewer_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reviewer Role"
+     },
+     "reviewer_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reviewer Id"
+     },
+     "rationale": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rationale"
+     },
+     "overridden": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Overridden"
+     },
+     "resolved_ts_utc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved Ts Utc"
+     }
+    },
+    "type": "object",
+    "required": [
+     "seq",
+     "ts_utc",
+     "event",
+     "request_id",
+     "status",
+     "history"
+    ],
+    "title": "Referral",
+    "description": "One referral, folded from the append-only decision_log (stored values are text)."
+   },
+   "ReferralDetail": {
+    "properties": {
+     "seq": {
+      "type": "integer",
+      "title": "Seq"
+     },
+     "ts_utc": {
+      "type": "string",
+      "title": "Ts Utc"
+     },
+     "event": {
+      "type": "string",
+      "title": "Event"
+     },
+     "request_id": {
+      "type": "string",
+      "title": "Request Id"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "open",
+       "resolved"
+      ],
+      "title": "Status"
+     },
+     "history": {
+      "items": {
+       "type": "integer"
+      },
+      "type": "array",
+      "title": "History"
+     },
+     "model_version": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Version"
+     },
+     "model_decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model Decision"
+     },
+     "score_only_recommendation": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score Only Recommendation"
+     },
+     "final_decision": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Final Decision"
+     },
+     "referral_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referral Reason"
+     },
+     "referral_reasons_all": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Referral Reasons All"
+     },
+     "committee_queue": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Committee Queue"
+     },
+     "due_date": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due Date"
+     },
+     "band": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Band"
+     },
+     "pd": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pd"
+     },
+     "score": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Score"
+     },
+     "reason_features": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason Features"
+     },
+     "reviewer_role": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reviewer Role"
+     },
+     "reviewer_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reviewer Id"
+     },
+     "rationale": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rationale"
+     },
+     "overridden": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Overridden"
+     },
+     "resolved_ts_utc": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Resolved Ts Utc"
+     },
+     "log_rows": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Log Rows"
+     }
+    },
+    "type": "object",
+    "required": [
+     "seq",
+     "ts_utc",
+     "event",
+     "request_id",
+     "status",
+     "history",
+     "log_rows"
+    ],
+    "title": "ReferralDetail"
+   },
+   "ReferralList": {
+    "properties": {
+     "count": {
+      "type": "integer",
+      "title": "Count"
+     },
+     "referrals": {
+      "items": {
+       "$ref": "#/components/schemas/Referral"
+      },
+      "type": "array",
+      "title": "Referrals"
+     }
+    },
+    "type": "object",
+    "required": [
+     "count",
+     "referrals"
+    ],
+    "title": "ReferralList"
+   },
+   "ResolveRequest": {
+    "properties": {
+     "final_decision": {
+      "type": "string",
+      "enum": [
+       "approve",
+       "decline"
+      ],
+      "title": "Final Decision"
+     },
+     "rationale": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 20,
+      "title": "Rationale",
+      "description": "Mandatory written rationale"
+     },
+     "reviewer_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_-]{3,40}$",
+      "title": "Reviewer Id",
+      "description": "Pseudonymous reviewer ID, never a name"
+     },
+     "correction": {
+      "type": "boolean",
+      "title": "Correction",
+      "description": "True to append a correction row to an already-resolved referral",
+      "default": false
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "final_decision",
+     "rationale",
+     "reviewer_id"
+    ],
+    "title": "ResolveRequest"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "WhatIfRequest": {
+    "properties": {
+     "applicant": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Applicant"
+     },
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "value": {
+      "title": "Value"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "applicant",
+     "feature",
+     "value"
+    ],
+    "title": "WhatIfRequest"
+   },
+   "WhatIfResult": {
+    "properties": {
+     "request_id": {
+      "type": "string",
+      "title": "Request Id"
+     },
+     "model_version": {
+      "type": "string",
+      "title": "Model Version"
+     },
+     "feature": {
+      "type": "string",
+      "title": "Feature"
+     },
+     "pd_before": {
+      "type": "number",
+      "title": "Pd Before"
+     },
+     "pd_after": {
+      "type": "number",
+      "title": "Pd After"
+     },
+     "pd_change": {
+      "type": "number",
+      "title": "Pd Change"
+     },
+     "score_before": {
+      "type": "number",
+      "title": "Score Before"
+     },
+     "score_after": {
+      "type": "number",
+      "title": "Score After"
+     },
+     "decision_before": {
+      "type": "string",
+      "title": "Decision Before"
+     },
+     "decision_after": {
+      "type": "string",
+      "title": "Decision After"
+     },
+     "band_before": {
+      "type": "string",
+      "title": "Band Before"
+     },
+     "band_after": {
+      "type": "string",
+      "title": "Band After"
+     },
+     "warning": {
+      "type": "string",
+      "title": "Warning"
+     },
+     "disclaimer": {
+      "type": "string",
+      "title": "Disclaimer"
+     }
+    },
+    "type": "object",
+    "required": [
+     "request_id",
+     "model_version",
+     "feature",
+     "pd_before",
+     "pd_after",
+     "pd_change",
+     "score_before",
+     "score_after",
+     "decision_before",
+     "decision_after",
+     "band_before",
+     "band_after",
+     "warning",
+     "disclaimer"
+    ],
+    "title": "WhatIfResult"
+   },
+   "Applicant": {
+    "additionalProperties": false,
+    "properties": {
+     "loan_amnt": {
+      "description": "Loan amount [usd]; training range 1000 to 40000 (outside: warning and review flag)",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000,
+      "title": "Loan Amnt",
+      "type": "number"
+     },
+     "term": {
+      "description": "Loan term (months) [months]",
+      "enum": [
+       36,
+       60
+      ],
+      "title": "Term",
+      "type": "integer"
+     },
+     "emp_length": {
+      "anyOf": [
+       {
+        "enum": [
+         "1 year",
+         "10+ years",
+         "2 years",
+         "3 years",
+         "4 years",
+         "5 years",
+         "6 years",
+         "7 years",
+         "8 years",
+         "9 years",
+         "< 1 year"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Length of employment",
+      "title": "Emp Length"
+     },
+     "home_ownership": {
+      "description": "Home ownership",
+      "enum": [
+       "MORTGAGE",
+       "OTHER",
+       "OWN",
+       "RENT"
+      ],
+      "title": "Home Ownership",
+      "type": "string"
+     },
+     "annual_inc": {
+      "description": "Annual income [usd]; training range 10560 to 550000 (outside: warning and review flag)",
+      "exclusiveMinimum": 0,
+      "title": "Annual Inc",
+      "type": "number"
+     },
+     "purpose": {
+      "description": "Stated loan purpose",
+      "enum": [
+       "car",
+       "credit_card",
+       "debt_consolidation",
+       "educational",
+       "home_improvement",
+       "house",
+       "major_purchase",
+       "medical",
+       "moving",
+       "other",
+       "renewable_energy",
+       "small_business",
+       "vacation",
+       "wedding"
+      ],
+      "title": "Purpose",
+      "type": "string"
+     },
+     "dti": {
+      "anyOf": [
+       {
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Debt-to-income ratio [pct]; training range 0.3 to 46.02 (outside: warning and review flag)",
+      "title": "Dti"
+     },
+     "delinq_2yrs": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Delinquencies in the last 2 years [count]; training range 0 to 9 (outside: warning and review flag)",
+      "title": "Delinq 2Yrs"
+     },
+     "earliest_cr_line": {
+      "anyOf": [
+       {
+        "pattern": "^(19[5-9]\\d|20\\d\\d)-(0[1-9]|1[0-2])$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Earliest credit line (YYYY-MM)",
+      "title": "Earliest Cr Line"
+     },
+     "fico_range_low": {
+      "anyOf": [
+       {
+        "maximum": 850,
+        "minimum": 300,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Credit score (FICO, lower bound) [count]; training range 660 to 825 (outside: warning and review flag)",
+      "title": "Fico Range Low"
+     },
+     "inq_last_6mths": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Credit inquiries in the last 6 months [count]; training range 0 to 5 (outside: warning and review flag)",
+      "title": "Inq Last 6Mths"
+     },
+     "mths_since_last_delinq": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since last delinquency [months]; training range 0 to 88 (outside: warning and review flag)",
+      "title": "Mths Since Last Delinq"
+     },
+     "mths_since_last_record": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since last public record [months]; training range 0 to 119 (outside: warning and review flag)",
+      "title": "Mths Since Last Record"
+     },
+     "open_acc": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Open credit lines [count]; training range 2 to 40 (outside: warning and review flag)",
+      "title": "Open Acc"
+     },
+     "pub_rec": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Derogatory public records [count]; training range 0 to 6 (outside: warning and review flag)",
+      "title": "Pub Rec"
+     },
+     "revol_bal": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Revolving balance [usd]; training range 0 to 267314 (outside: warning and review flag)",
+      "title": "Revol Bal"
+     },
+     "revol_util": {
+      "anyOf": [
+       {
+        "maximum": 1000,
+        "minimum": 0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Revolving credit utilisation [pct]; training range 0 to 102.9 (outside: warning and review flag)",
+      "title": "Revol Util"
+     },
+     "total_acc": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Total credit lines ever [count]; training range 4 to 79 (outside: warning and review flag)",
+      "title": "Total Acc"
+     },
+     "collections_12_mths_ex_med": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Collections in the last 12 months (excluding medical) [count]; training range 0 to 2 (outside: warning and review flag)",
+      "title": "Collections 12 Mths Ex Med"
+     },
+     "mths_since_last_major_derog": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since last 90+ day rating [months]; training range 1 to 109 (outside: warning and review flag)",
+      "title": "Mths Since Last Major Derog"
+     },
+     "application_type": {
+      "description": "Application type (individual or joint)",
+      "enum": [
+       "Individual",
+       "Joint App"
+      ],
+      "title": "Application Type",
+      "type": "string"
+     },
+     "acc_now_delinq": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Accounts now delinquent [count]; training range 0 to 1 (outside: warning and review flag)",
+      "title": "Acc Now Delinq"
+     },
+     "tot_coll_amt": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Total amount ever in collections [usd]; training range 0 to 23746.6 (outside: warning and review flag)",
+      "title": "Tot Coll Amt"
+     },
+     "tot_cur_bal": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Total current balance on all accounts [usd]; training range 566 to 1.22093e+06 (outside: warning and review flag)",
+      "title": "Tot Cur Bal"
+     },
+     "total_rev_hi_lim": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Total revolving credit limit [usd]; training range 800 to 343710 (outside: warning and review flag)",
+      "title": "Total Rev Hi Lim"
+     },
+     "acc_open_past_24mths": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Accounts opened in the last 24 months [count]; training range 0 to 21 (outside: warning and review flag)",
+      "title": "Acc Open Past 24Mths"
+     },
+     "bc_open_to_buy": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Unused bankcard credit [usd]; training range 0 to 127859 (outside: warning and review flag)",
+      "title": "Bc Open To Buy"
+     },
+     "bc_util": {
+      "anyOf": [
+       {
+        "maximum": 1000,
+        "minimum": 0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Bankcard utilisation [pct]; training range 0 to 109.7 (outside: warning and review flag)",
+      "title": "Bc Util"
+     },
+     "chargeoff_within_12_mths": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Charge-offs in the last 12 months [count]; training range 0 to 1 (outside: warning and review flag)",
+      "title": "Chargeoff Within 12 Mths"
+     },
+     "delinq_amnt": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Amount past due on delinquent accounts [usd]; training range 0 to 996 (outside: warning and review flag)",
+      "title": "Delinq Amnt"
+     },
+     "mo_sin_old_il_acct": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Age of oldest instalment account [months]; training range 3 to 368 (outside: warning and review flag)",
+      "title": "Mo Sin Old Il Acct"
+     },
+     "mo_sin_old_rev_tl_op": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Age of oldest revolving account [months]; training range 16 to 593 (outside: warning and review flag)",
+      "title": "Mo Sin Old Rev Tl Op"
+     },
+     "mo_sin_rcnt_rev_tl_op": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since most recent revolving account opened [months]; training range 0 to 132 (outside: warning and review flag)",
+      "title": "Mo Sin Rcnt Rev Tl Op"
+     },
+     "mo_sin_rcnt_tl": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since most recent account opened [months]; training range 0 to 90 (outside: warning and review flag)",
+      "title": "Mo Sin Rcnt Tl"
+     },
+     "mort_acc": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Mortgage accounts [count]; training range 0 to 12 (outside: warning and review flag)",
+      "title": "Mort Acc"
+     },
+     "mths_since_recent_bc": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since most recent bankcard opened [months]; training range 0 to 271 (outside: warning and review flag)",
+      "title": "Mths Since Recent Bc"
+     },
+     "mths_since_recent_bc_dlq": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since last bankcard delinquency [months]; training range 0 to 103 (outside: warning and review flag)",
+      "title": "Mths Since Recent Bc Dlq"
+     },
+     "mths_since_recent_inq": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since most recent inquiry [months]; training range 0 to 24 (outside: warning and review flag)",
+      "title": "Mths Since Recent Inq"
+     },
+     "mths_since_recent_revol_delinq": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Months since last revolving delinquency [months]; training range 0 to 100 (outside: warning and review flag)",
+      "title": "Mths Since Recent Revol Delinq"
+     },
+     "num_accts_ever_120_pd": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Accounts ever 120+ days past due [count]; training range 0 to 12 (outside: warning and review flag)",
+      "title": "Num Accts Ever 120 Pd"
+     },
+     "num_actv_bc_tl": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Active bankcard accounts [count]; training range 0 to 16 (outside: warning and review flag)",
+      "title": "Num Actv Bc Tl"
+     },
+     "num_actv_rev_tl": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Active revolving accounts [count]; training range 0 to 24 (outside: warning and review flag)",
+      "title": "Num Actv Rev Tl"
+     },
+     "num_bc_sats": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Satisfactory bankcard accounts [count]; training range 0 to 22 (outside: warning and review flag)",
+      "title": "Num Bc Sats"
+     },
+     "num_bc_tl": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Bankcard accounts [count]; training range 0 to 33 (outside: warning and review flag)",
+      "title": "Num Bc Tl"
+     },
+     "num_il_tl": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Instalment accounts [count]; training range 0 to 53 (outside: warning and review flag)",
+      "title": "Num Il Tl"
+     },
+     "num_op_rev_tl": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Open revolving accounts [count]; training range 1 to 33 (outside: warning and review flag)",
+      "title": "Num Op Rev Tl"
+     },
+     "num_rev_accts": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Revolving accounts [count]; training range 2 to 55 (outside: warning and review flag)",
+      "title": "Num Rev Accts"
+     },
+     "num_tl_120dpd_2m": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Accounts 120+ days past due (last 2 months) [count]; training range 0 to 0 (outside: warning and review flag)",
+      "title": "Num Tl 120Dpd 2M"
+     },
+     "num_tl_30dpd": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Accounts 30 days past due (last 2 months) [count]; training range 0 to 1 (outside: warning and review flag)",
+      "title": "Num Tl 30Dpd"
+     },
+     "num_tl_90g_dpd_24m": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Accounts 90+ days past due in the last 24 months [count]; training range 0 to 6 (outside: warning and review flag)",
+      "title": "Num Tl 90G Dpd 24M"
+     },
+     "num_tl_op_past_12m": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Accounts opened in the last 12 months [count]; training range 0 to 12 (outside: warning and review flag)",
+      "title": "Num Tl Op Past 12M"
+     },
+     "pct_tl_nvr_dlq": {
+      "anyOf": [
+       {
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Share of accounts never delinquent [pct]; training range 43.5 to 100 (outside: warning and review flag)",
+      "title": "Pct Tl Nvr Dlq"
+     },
+     "percent_bc_gt_75": {
+      "anyOf": [
+       {
+        "maximum": 100,
+        "minimum": 0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Share of bankcards above 75% of limit [pct]; training range 0 to 100 (outside: warning and review flag)",
+      "title": "Percent Bc Gt 75"
+     },
+     "pub_rec_bankruptcies": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Bankruptcies on record [count]; training range 0 to 3 (outside: warning and review flag)",
+      "title": "Pub Rec Bankruptcies"
+     },
+     "tax_liens": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Tax liens on record [count]; training range 0 to 5 (outside: warning and review flag)",
+      "title": "Tax Liens"
+     },
+     "total_bal_ex_mort": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Total balance excluding mortgage [usd]; training range 267 to 425755 (outside: warning and review flag)",
+      "title": "Total Bal Ex Mort"
+     },
+     "total_bc_limit": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Total bankcard limit [usd]; training range 0 to 166900 (outside: warning and review flag)",
+      "title": "Total Bc Limit"
+     },
+     "total_il_high_credit_limit": {
+      "anyOf": [
+       {
+        "minimum": 0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Total instalment credit limit [usd]; training range 0 to 357263 (outside: warning and review flag)",
+      "title": "Total Il High Credit Limit"
+     },
+     "installment": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Monthly instalment offered [usd]; training range 33.21 to 1309.49 (outside: warning and review flag)",
+      "title": "Installment"
+     },
+     "application_month": {
+      "description": "Application month (YYYY-MM)",
+      "pattern": "^(19[5-9]\\d|20\\d\\d)-(0[1-9]|1[0-2])$",
+      "title": "Application Month",
+      "type": "string"
+     },
+     "bureau_report_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "description": "Bureau report date (YYYY-MM-DD)",
+      "title": "Bureau Report Date"
+     }
+    },
+    "required": [
+     "loan_amnt",
+     "term",
+     "home_ownership",
+     "annual_inc",
+     "purpose",
+     "application_type",
+     "application_month"
+    ],
+    "title": "Applicant",
+    "type": "object"
+   }
+  }
+ }
+}

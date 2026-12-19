@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 e2e/workflows.spec.ts:10:3 › API versus screen consistency on the golden records › PD, score and decision on screen equal the API response for every golden record (4.9s)
+  ✓  2 e2e/workflows.spec.ts:32:1 › referral workflow: assess, queue, resolve with rationale, override logged by the API (953ms)
+  ✓  3 e2e/workflows.spec.ts:68:1 › field validation, error banners and the Tier B notice (193ms)
+  ✓  4 e2e/workflows.spec.ts:79:1 › analyst dashboard pages load from the API and saved reports, with no error banner (1.0s)
+  ✓  5 e2e/workflows.spec.ts:96:1 › policy simulator shows the saved /policy/simulate figures for the chosen cut-off (245ms)
+  ✓  6 e2e/workflows.spec.ts:107:1 › individual prediction: explanation waterfall and a single-variable what-if (404ms)
+
+  6 passed (8.1s)

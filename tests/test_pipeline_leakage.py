@@ -139,6 +139,7 @@ def test_including_validation_would_change_statistics(train_feats: pd.DataFrame)
     assert (~np.isclose(a, b)).sum() > 0
 
 
+@pytest.mark.needs_data
 def test_transform_does_not_depend_on_batch() -> None:
     pipe = joblib.load(MODELS / "preprocessing_core.joblib")
     v = make_features(load_raw(["validation"], CFG, "core"), CFG).iloc[:300]

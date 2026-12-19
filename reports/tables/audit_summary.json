@@ -1,0 +1,13 @@
+{
+  "test_loans": 226512,
+  "test_defaults": 8479,
+  "fairness_flags": {
+    "approval_ratio": 5,
+    "calibration_gap": 0
+  },
+  "proxy_macro_auc": 0.646032536264691,
+  "stress_all_directions_sensible": true,
+  "counterfactual_validity": 0.649,
+  "ood_test_flag_rate": 0.025530656212474395,
+  "pd_interval_test_coverage_bins": 0.65
+}

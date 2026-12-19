@@ -1,0 +1,47 @@
+# Start: make up   ·   Stop: make down   ·   End-to-end tests: make e2e
+# The API loads exactly one model bundle, mounted read-only by version (MODEL_VERSION in .env, default v1.0.0).
+name: credit-risk
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    image: credit-risk-api:local
+    env_file:
+      - path: .env
+        required: false          # without API_KEYS the protected routes answer 503 (never served open)
+    environment:
+      MODEL_VERSION: ${MODEL_VERSION:-v1.0.0}
+      DECISION_DB: /app/var/decisions.sqlite
+      API_LOG_FILE: /app/var/api.log
+    volumes:
+      - ./models/bundles/${MODEL_VERSION:-v1.0.0}:/app/models/bundles/${MODEL_VERSION:-v1.0.0}:ro
+      - api-var:/app/var
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./frontend
+    image: credit-risk-web:local
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:8080"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  api-var: {}          # append-only decision log and the API log (no applicant values)

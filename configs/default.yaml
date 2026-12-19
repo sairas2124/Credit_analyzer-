@@ -166,6 +166,77 @@ phase8a:                  # fixed 2026-12-18 before any 8A result; fitted on tra
     xgb_cox: {max_depth: 6, eta: 0.05, num_boost_round: 400, min_child_weight: 50, subsample: 0.8, colsample_bytree: 0.8}
     ph_test_alpha: 0.01
 
+monitoring:               # Phase 10 thresholds (ASSUMPTIONS, common practice); never retrain or deploy automatically
+  reference: {source: "reports/final_test.json + reports/policy_tradeoff.csv (frozen test set)", auc: null, ks: null}
+  psi: {warn: 0.10, action: 0.25}
+  calibration_slope: {warn_outside: [0.90, 1.10], action_outside: [0.80, 1.20]}
+  band_default_rate: {warn_level: 0.95, action_level: 0.99}     # outside the expected binomial interval at this level
+  auc_drop: {warn: 0.02, action: 0.04}
+  ks_drop: {warn: 0.03, action: 0.05}
+  approval_rate_change_pp: {warn: 5, action: 10}
+  ood_rate_multiple: {warn: 2.0, action: 3.0}
+  referral_override_rate: {warn: 0.25, action: 0.40}
+  min_defaults_for_slope: 100
+  action_ladder: [investigate, recalibrate, retrain_as_challenger, retire]
+
+api:                      # Phase 10, fixed 2026-12-19
+  bundle_dir: models/bundles
+  golden_records_n: 20          # real calibration-split rows for the API-vs-offline golden check (brief: 20)
+  golden_records_strata: {approve_range: 8, near_cutoff: 6, above_break_even: 6}   # by Phase 7 PD vs approve_pd_max and break-even, so every decision path is exercised
+  active_version_file: models/bundles/ACTIVE   # one line: the version the API loads; changed only by `make rollback`
+  champion_version: v1.0.0
+  batch_max_rows: 1000
+  log_file: logs/api.log                       # request_id, model_version, decision, band, latency only
+  decision_db: data/runtime/decisions.sqlite   # append-only decision_log (never committed)
+  roles: [analyst, committee, admin]           # credentials from env API_KEYS="key:role,..." (see .env.example)
+  # Phase 9 stress: a missing income, DTI or inquiry count LOWERS the PD (median imputation), so a
+  # missing key input never reaches approve: it routes to refer (policy_rule)
+  key_inputs: [annual_inc, dti, fico_range_low, inq_last_6mths, acc_open_past_24mths, num_tl_op_past_12m,
+               revol_util, earliest_cr_line, installment]
+  publish_pd_interval: false                   # withdrawn: test coverage 0.65 vs nominal 0.95 (Phase 9)
+  disclaimer: >-
+    Research prototype built on 2007-2018 LendingClub loans. Not a lending decision, not financial
+    advice, not validated by any named human, and no regulatory compliance is claimed. Any real
+    lending use needs legal and regulatory review.
+  what_if_warning: >-
+    Shows how the model's estimate responds to one changed input. It is not financial advice, not a
+    promise of any decision, and a real-world change may not have this effect.
+
+referral:                 # Phase 10; service levels are ASSUMPTIONS for a one-person research project
+  reasons: [near_cutoff, outside_training_population, affordability_stretched, stale_bureau,
+            uncalibrated_stratum, tier_b_policy, sicr_review, policy_rule]
+  queues:
+    near_cutoff: credit_committee
+    affordability_stretched: credit_committee
+    policy_rule: credit_committee
+    outside_training_population: model_risk_committee
+    uncalibrated_stratum: model_risk_committee
+    stale_bureau: data_quality_review
+    tier_b_policy: credit_committee
+    sicr_review: credit_committee
+  due_business_days: 5
+  resolve_roles: [committee, admin]
+  read_roles: [analyst, committee, admin]
+
+phase9a:                  # fixed 2026-12-19 before any 9A result; reads saved test predictions only
+  book_definitions: [all_test_loans, policy_approved]
+  concentration_top_n: 3
+  concentration_dims: [census_region, purpose, term_stratum, vintage, band]
+  correlation:
+    estimate_on: [train, validation, calibration]   # development data only, never test
+    window_months: 36                                # most recent dev months, to limit trend inflation
+    cell_dims: [[vintage], [vintage, census_region]]
+    assumed_grid: [0.01, 0.03, 0.05, 0.10, 0.15, 0.20]   # labelled ASSUMED asset correlations
+    simulations: 200000
+    pd_buckets: 200
+    quantiles: [0.95, 0.99, 0.999]
+  policy:
+    apply_ood_refer: true          # rule line 4, available since Phase 8A
+    margin_grid_from: economics.margin_of_safety.grid
+  fairness:
+    approval_ratio_min: 0.80
+    groups: [census_region, income_band]
+
 phase9:                   # fixed 2026-12-18 BEFORE the test set is opened; the opening is one-time and logged
   models: [scorecard, decision_tree, random_forest, hist_gradient_boosting, lightgbm, catboost, xgb_monotone, xgb_unconstrained]
   champion: xgb_monotone
@@ -377,3 +448,10 @@ regulatory_mode:
     bureau_max_age_days: null      # set in Phase 0, with a reason
     stale_share_limit: null        # monthly share of stale bureau reports that triggers review
     calibration_min_defaults_per_stratum: 500   # Phase 7: same evidence bar as the 500-defaults-per-split rule (Phase 2)
+
+phase10b:                 # fixed 2026-12-19 before any dashboard file was built; plots only saved test predictions
+  curve_points: 101         # ROC / precision-recall points per model (thresholds at PD quantiles)
+  reliability_bins: 10      # equal-frequency bins, as in Phase 7
+  cutoff_grid_pd: [0.010, 0.015, 0.020, 0.025, 0.030, 0.035, 0.0385, 0.040, 0.042335, 0.045, 0.050, 0.060, 0.070, 0.080, 0.100]
+  frontend_port: 8080
+  api_port: 8000

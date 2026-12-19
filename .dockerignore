@@ -1,0 +1,17 @@
+# API build context = repository root. Never ship data, secrets, environments or development models.
+.git
+.env
+.venv
+data
+logs
+notebooks
+frontend
+models/*.joblib
+models/*.ubj
+models/bundles
+**/__pycache__
+**/*.pyc
+.pytest_cache
+reports/backtest_run.log
+reports/counterfactuals.csv
+reports/reason_codes.csv

@@ -1,0 +1,80 @@
+# Interview notes: questions a credit-risk interviewer would ask
+
+Every answer comes from this project's saved results (`reports/`). Numbers are rendered by
+`make report`.
+
+**Why not judge the model by accuracy?**
+Defaults are about {{j:reports/final_test.json:default_rate:pct1}} of test loans, so predicting
+"no default" for everyone is almost always right and useless. Selection used out-of-time
+ranking, calibration, stability, fairness and business value, under a rule dated before results
+(`reports/selection_rule.md`).
+
+**How did you stop leakage?**
+* Every column has an availability decision (`reports/feature_availability.csv`). Anything from
+  repayment, collections or later credit pulls is excluded.
+* All fitting used earlier data only.
+* The test set was opened once, with the opening logged: one `test_open` entry in
+  `reports/test_access_log.csv`.
+
+**Does XGBoost actually beat a scorecard?**
+Yes, but modestly. Test AUC is {{j:reports/final_test.json:champion_metrics.auc:.3f}} against
+{{c:reports/final_test_metrics.csv:model=scorecard:auc:.3f}}; the paired difference is
+{{c:reports/final_test_comparisons.csv:other=scorecard&metric=auc:diff_champion_minus_other:.3f}}
+[{{c:reports/final_test_comparisons.csv:other=scorecard&metric=auc:diff_lo:.3f}}, {{c:reports/final_test_comparisons.csv:other=scorecard&metric=auc:diff_hi:.3f}}].
+Against LightGBM the difference is
+{{c:reports/final_test_comparisons.csv:other=lightgbm&metric=auc:diff_champion_minus_other:.4f}}
+[{{c:reports/final_test_comparisons.csv:other=lightgbm&metric=auc:diff_lo:.4f}}, {{c:reports/final_test_comparisons.csv:other=lightgbm&metric=auc:diff_hi:.4f}}],
+which is a tie.
+
+**What did the monotone constraints cost?**
+On test, the unconstrained XGBoost has AUC
+{{c:reports/final_test_metrics.csv:model=xgb_unconstrained:auc:.3f}}, against
+{{c:reports/final_test_metrics.csv:model=xgb_monotone:auc:.3f}} for the constrained champion.
+The constraint was kept so that, for example, a higher debt-to-income ratio never lowers the risk.
+
+**Is the PD well calibrated?**
+Overall, mostly: mean PD is {{j:reports/final_test.json:champion_metrics.mean_pd:pct2}} against
+an observed {{j:reports/final_test.json:champion_metrics.observed_rate:pct2}}. But the slope is
+{{j:reports/final_test.json:champion_metrics.cal_slope:.3f}}
+[{{j:reports/final_test.json:champion_metrics.cal_slope_lo:.3f}}, {{j:reports/final_test.json:champion_metrics.cal_slope_hi:.3f}}]:
+the model over-predicts for the riskiest applicants, and the slope falls across the test
+months. The calibrator is Platt, chosen by validation log loss
+(`reports/tables/calibration_choice.json`).
+
+**How is the cut-off set?**
+Break-even PD = margin / (margin + LGD). The margin is
+{{j:reports/tables/economics.json:margin:pct0}} (an assumption), and LGD is
+{{j:reports/tables/economics.json:lgd_estimated:.3f}}, estimated from recoveries. That gives
+{{j:reports/tables/economics.json:break_even_pd:pct2}}. A margin of safety of
+{{y:economics.margin_of_safety.value:raw}}, chosen before the test, sends near-cutoff cases to
+referral instead of approval.
+
+**What happens when an input is missing?**
+The stress tests showed that a missing income, DTI or inquiry count *lowers* the PD (through
+imputation). So the API refers such applicants instead of approving them.
+
+**Can you explain a single decision?**
+Yes: TreeSHAP contributions grouped to the inputs, with wording for every input. But in
+{{j:reports/tables/reason_code_coverage.json:declined_or_referred_with_contrary_reason:pct1}} of
+declined or referred applicants, at least one reason points against the expected direction. Those
+cases are flagged for analyst review.
+
+**Is the model fair?**
+It cannot be measured: the data holds no protected attributes. On the audit groups:
+* Regions are within the {{y:phase9a.fairness.approval_ratio_min:.2f}} approval-ratio heuristic.
+* The lowest income fifth is approved at
+  {{c:reports/policy_fairness.csv:dimension=income_band&group=Q1:policy_approval_ratio_to_highest:.2f}}
+  times the top fifth's rate. This is disclosed and flagged for legal review.
+* The inputs predict region with macro AUC
+  {{c:reports/tables/proxy_test.csv:class=macro_average:auc_one_vs_rest:.3f}}, so proxies exist.
+
+**How do you know the model is still working?**
+Monthly signals with warning and action levels: drift, calibration slope, band default rates,
+AUC and KS drop, approval rate and OOD rate. On the test months, the calibration slope and
+High-band default rate raise alarms that point to recalibration. Nothing retrains automatically.
+
+**What would you do with more time?**
+* Recalibrate on the newest cohort.
+* Have a named validator review the model.
+* Find a second lender's data, ideally from Nepal, for a transfer test.
+* Reject inference, if rejected applications could be obtained.

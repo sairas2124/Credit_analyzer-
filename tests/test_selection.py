@@ -1,6 +1,8 @@
 """Phase 8: backtests reproduce earlier phases, never reach test, and the rule is applied as written."""
 from __future__ import annotations
 
+import pytest
+
 import inspect
 import json
 
@@ -21,6 +23,7 @@ def test_w4_reproduces_phase5_and_phase6() -> None:
     assert len(diffs) == 14 and max(diffs.values()) < 1e-6
 
 
+@pytest.mark.needs_data
 def test_backtests_never_reach_test_months() -> None:
     for w in CFG["backtest"]["windows"]:
         assert ym_index(w["train_to"]) < ym_index(w["score_from"]) <= ym_index(w["score_to"])

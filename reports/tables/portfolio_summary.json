@@ -1,0 +1,9 @@
+{
+  "rho_estimated_vintage": 0.002125280085115533,
+  "margin_of_safety": 0.1,
+  "decision_shares": {
+    "approve": 0.5134783146146783,
+    "decline": 0.36795843045843046,
+    "refer": 0.11856325492689129
+  }
+}

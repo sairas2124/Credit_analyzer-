@@ -33,5 +33,11 @@
   "predictions_file": "data/processed/test_predictions.parquet",
   "predictions_sha256": "7b990634479e287a9ded93bbe6e0f84c31dc3bcfce78ce0768c2a6bcbebeacf4",
   "settings_fixed_in": "configs/default.yaml phase9 (2026-12-18)",
-  "reproductions": []
+  "reproductions": [
+    {
+      "timestamp_utc": "2026-12-19T03:54:11+00:00",
+      "git_commit": "8b26fec84da98b0b766f75f2ab89276f1f03cd96-dirty",
+      "max_abs_diff": 2.220446049250313e-16
+    }
+  ]
 }

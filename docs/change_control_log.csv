@@ -1,0 +1,11 @@
+date,change,type,reason,validation_run_id,approver,rollback_tested
+2026-12-19T04:31:31+00:00,active bundle v1.0.0 -> v0.9.0,model_rollback,"rollback drill (scheduled, not an incident)",,,yes
+2026-12-19T04:31:31+00:00,active bundle v0.9.0 -> v1.0.0,model_rollback,rollback drill: roll forward to the champion,,,yes
+2026-12-19T04:31:38+00:00,"Phases 0-9A built: data, target, splits, features, models, calibration, selection, 8A modules, single test opening, 9A (history; see git log and reports/gates/)",history,"gated phases, each passed by the user",reports/validation_report.md (automated pass),,no
+2026-12-19T04:31:38+00:00,serving bundles v1.0.0 (xgb_monotone champion) and v0.9.0 (drill only) built and registered,model_bundle,Phase 10 serving,reports/validation_report.md (automated pass),,yes (reports/rollback_drill.md)
+2026-12-19T04:31:38+00:00,"api, referral and monitoring blocks added to configs/default.yaml; reason_codes.yaml; scenario_definitions.yaml",config,Phases 9-10,,,n/a
+2026-12-19T06:08:00+00:00,"Phase 10 gate passed: API, referral workflow, monitoring, governance, rollback drill",gate,user approval,reports/validation_report.md (automated pass),,yes (reports/rollback_drill.md)
+2026-12-19T06:42:50+00:00,"frontend/ React app (assessment, referral queue, analyst dashboard), docker-compose.yml, Dockerfiles",code,Phase 10B,"reports/validation_report.md (automated, 79/79)",,n/a
+2026-12-19T06:42:50+00:00,"API: 503 when bundle not loaded; response models; /policy/simulate cutoff_pd; report whitelist for dashboard aggregates; model-info data_as_of, tier_b_available, monitoring_thresholds",code,Phase 10B,"reports/validation_report.md (automated, 79/79)",,n/a
+2026-12-19T06:42:50+00:00,"golden records 8 -> 20 (stratified); configs: api.golden_records_n/_strata, phase10b block",config,Phase 10B; brief asks 20,"reports/validation_report.md (automated, 79/79)",,n/a
+2026-12-19T06:42:50+00:00,reports/dashboard/ built from frozen test predictions (no re-scoring),report,Phase 10B,"reports/validation_report.md (automated, 79/79)",,n/a

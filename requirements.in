@@ -17,3 +17,6 @@ pytest
 pyyaml
 openpyxl
 statsmodels         # Phase 8A: Cox model and Schoenfeld residuals (lifelines/scikit-survival would downgrade pandas/sklearn)
+fastapi             # Phase 10: API
+uvicorn             # Phase 10: ASGI server
+httpx               # Phase 10: API tests (TestClient)

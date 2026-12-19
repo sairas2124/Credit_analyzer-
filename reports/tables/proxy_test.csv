@@ -1,0 +1,6 @@
+target,class,test_rows,class_share,auc_one_vs_rest
+census_region,Midwest,50000,0.18134,0.6593749432406834
+census_region,Northeast,50000,0.20236,0.6388764848990824
+census_region,South,50000,0.35856,0.619099982981175
+census_region,West,50000,0.25774,0.6667787339378233
+census_region,macro_average,50000,,0.646032536264691

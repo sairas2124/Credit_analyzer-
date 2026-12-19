@@ -56,6 +56,7 @@ def test_grouping_sums_columns() -> None:
     assert g.loc[0, "a"] == 4.0 and g.loc[0, "b"] == 2.0
 
 
+@pytest.mark.needs_data      # reports/counterfactuals.csv is row-level and git-ignored
 def test_counterfactual_rules_and_wording() -> None:
     cf = pd.read_csv(REPORTS / "counterfactuals.csv")
     ok = cf[cf.feasible]

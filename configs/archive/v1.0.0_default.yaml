@@ -1,0 +1,457 @@
+# configs/default.yaml — every setting for the project lives here.
+# Values marked "assumption" are business or regulatory assumptions, not estimates.
+# Values left null are filled in the phase named in their comment, with a reason.
+
+project:
+  name: credit_analyzer
+  focus: nepal            # Nepal banks first; other jurisdictions via regulatory_mode
+
+environment:
+  machine: "MacBook Pro, Apple M4"
+  ram_gb: 24
+  python: "3.12"
+  gpu: none               # CPU only; never write GPU code
+  xgboost_tree_method: hist
+  n_jobs: -1
+
+data:                     # Phase 0. Raw files land in data/raw/<source_key>/ and are never edited.
+  raw_dir: data/raw
+  interim_dir: data/interim
+  processed_dir: data/processed
+  primary: hf_lc_accepted     # user decision 2026-12-17 (Phase 0 gate)
+  reference: zenodo_lc_granting # citable subset; independent check on the Phase 1 target
+  sources:
+    zenodo_lc_granting:   # reference subset
+      kind: zenodo
+      record_id: 11295916
+      doi: 10.5281/zenodo.11295916
+      url: https://zenodo.org/records/11295916
+      file: LC_loans_granting_model_dataset.csv
+      md5: b019384d6bc65bf2a3e839362e4ff502   # published by Zenodo; verified on download
+      license: CC-BY-4.0
+    hf_lc_accepted:       # PRIMARY; found by the HF Hub search, 2026-12-17
+      kind: huggingface
+      repo_id: codesignal/lending-club-loan-accepted
+      file: accepted_2007_to_2018Q4.csv
+      license_tag: cc0-1.0   # HF tag only; the card has no other text
+  csv_chunk_rows: 200000    # streaming chunk size for CSV -> Parquet
+
+seeds:
+  global: 42
+  final_model_seeds: [42, 7, 2024]   # Phase 6: final config run with three seeds
+
+target:
+  horizon_months: 12      # must be 12 under nepal_nfrs9 (pd_12m)
+  # Fixed in Phase 1 (2026-12-17) before any outcome was computed; see reports/target_definition.md.
+  # Changes need a logged, user-approved reason (CLAUDE.md rule 3).
+  default_definition: >-
+    default_12m = 1 if the loan reached 90+ days past due or was charged off within
+    horizon_months of its issue month. The 90+ DPD month is approximated as
+    (last payment month, or issue month if no payment) + default_lag_months, because the
+    file has no charge-off or delinquency date. Applied to loan_status in
+    default_statuses; every other status is 0 if observed for the full horizon.
+  default_statuses: ["Charged Off", "Default", "Late (31-120 days)"]
+  default_lag_months: 4          # assumption: missed instalment due at L+1, 90 DPD about 3 months later
+  default_lag_sensitivity: [1, 4, 6]   # reported, never used to choose the definition
+  snapshot_month: "2019-03"      # evidence: max last_pymnt_d 2019-03, next_pymnt_d mostly 2019-04
+  observation_window:
+    first_issue_month: "2007-06"
+    last_issue_month: "2018-03"  # issue + 12 months <= snapshot, so every loan has a full horizon
+  exclude_statuses_prefix: "Does not meet the credit policy"   # different underwriting policy, 2007-2010 only
+  leakage_scan_last_issue_month: "2015-12"   # scan only rows that will fall in the training period
+  leakage_auc_alarm: 0.80
+
+splits:                   # chronological; random split only as a comparison
+  train: 0.60
+  validation: 0.15        # brief: train / validation / calibration-and-threshold / test = 60/15/10/15
+  calibration: 0.10
+  test: 0.15
+  gap_months: 1
+  min_defaults_per_eval_set: 500
+  interval_level: 0.95    # Wilson intervals on split default rates; bootstrap level for metrics
+  # Phase 2 (2026-12-17): written by src/splits.py to reports/tables/split_dates.json; a test keeps these equal.
+  split_dates:
+    train:       {first: "2007-06", last: "2016-06"}
+    validation:  {first: "2016-08", last: "2017-03"}
+    calibration: {first: "2017-05", last: "2017-08"}
+    test:        {first: "2017-10", last: "2018-03"}   # opened once, in Phase 9
+
+tuning:                   # Phase 6 is where most compute goes. Rule fixed 2026-12-18, before any trial ran.
+  optuna_trials: 100      # per constraint setting (brief: >=100 if time allows). Probe 2026-12-18: ~33 s/trial monotone, ~48 s unconstrained
+  sampler: tpe
+  pruner: median
+  pruner_startup_trials: 5
+  cv_folds: 3             # expanding-window time folds inside the train split (minimum 3)
+  cv_holdout_share: 0.45  # last 45% of train rows, cut into cv_folds whole-month blocks; each block is one fold's validation
+  cv_gap_months: 1        # months dropped between a fold's training rows and its validation block
+  early_stopping_rounds: 50
+  max_trees: 2000
+  objective: "binary:logistic"
+  eval_metric: logloss    # early stopping metric
+  tie_auc_tolerance: 0.0005   # mean-fold AUCs within this count as tied; the lower mean log loss wins
+  bound_tolerance: 0.02       # best value within 2% of a range end (log scale for log params) = "at bound"
+  nthread: -1
+  constraint_settings: [monotone, unconstrained]
+  study_version: 2        # run 1 (brief's ranges) archived in reports/tables/phase6_run1/
+  warm_start_top_k: 5     # run 2 starts from each setting's 5 best run-1 trials (reports/tables/phase6_run1/optuna_trials.csv)   # each tuned separately with optuna_trials trials
+  space:                  # brief, Phase 6
+    max_depth: {low: 2, high: 12, type: int}           # run 2: widened from 8 (run-1 best at bound)
+    learning_rate: {low: 0.005, high: 0.2, type: float, log: true}  # run 2: widened from 0.01
+    subsample: {low: 0.5, high: 1.0, type: float}
+    colsample_bytree: {low: 0.4, high: 1.0, type: float}
+    min_child_weight: {low: 1, high: 100, type: float, log: true}
+    gamma: {low: 0.0, high: 10.0, type: float}
+    reg_alpha: {low: 0.001, high: 100.0, type: float, log: true}   # run 2: widened from 10
+    reg_lambda: {low: 0.01, high: 500.0, type: float, log: true}   # run 2: widened from 50
+    scale_pos_weight: {choices: [one, sqrt_neg_pos], type: categorical}  # tuned weight => Phase 7 recalibrates
+    max_bin: {choices: [16, 32, 64, 128, 256, 512], type: categorical}  # run 2: 16, 32 added
+
+score:                    # common convention, not a standard
+  base_score: 600
+  base_odds: 50           # 50:1 good:bad
+  pdo: 20                 # points to double the odds
+
+economics:                # every value here is an ASSUMPTION unless flagged 'estimated'; break-even PD = margin / (margin + LGD)
+  margin:
+    value: 0.04
+    flag: assumption      # 12-month net margin per unit of exposure; placeholder, NOT estimated. Confirm or replace.
+    sensitivity: [0.02, 0.04, 0.06, 0.08]
+  lgd:
+    method: estimated_from_recoveries   # Phase 7: 1 - (recoveries - collection fees) / (funded - principal repaid), train defaults
+    fallback_value: 0.45
+    fallback_flag: nrb_minimum_assumption   # used only when recovery data are absent
+  exposure_weight: loan_amnt   # profit and expected loss are per unit of exposure, weighted by loan amount
+  fixed_approval_rate: 0.80    # headline: recall of defaults at this approval rate (assumption)
+  bands:
+    min_share: 0.10            # each approved band holds >= 10% of validation applicants (brief)
+    low_medium_split: median_pd_of_approved_calibration   # fixed 2026-12-18 before any result
+  margin_of_safety:            # brief: margin-of-safety policy, defined in Phase 7, evaluated in 9A
+    rule: "approve only if PD <= break_even / (1 + m), affordability != unaffordable, no OOD flag"
+    severe_pd_multiplier: 2.0  # HYPOTHETICAL severe scenario: every PD doubled. LendingClub data holds no full recession
+    severe_flag: hypothetical  # (worst 12-month train cohort window = 1.22x the train default rate)
+    loss_budget: "approved book's expected profit under the severe scenario >= 0 (no capital loss)"
+    grid: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0]
+    choose: smallest m in grid meeting the loss budget on the calibration set
+    value: 0.1                 # champion xgb_monotone, copied 2026-12-18 after Phase 8 selection, before the test set opens
+
+backtest:                 # Phase 8 rolling-origin backtests; fixed 2026-12-18 before any Phase 8 result
+  windows:                # train on every non-test month up to train_to, skip one month, score 6 months
+    - {name: W1, train_to: "2014-12", score_from: "2015-02", score_to: "2015-07"}
+    - {name: W2, train_to: "2015-06", score_from: "2015-08", score_to: "2016-01"}
+    - {name: W3, train_to: "2015-12", score_from: "2016-02", score_to: "2016-07"}
+    - {name: W4, train_to: "2016-06", score_from: "2016-08", score_to: "2017-01", reference: true}  # train = the train split
+    - {name: W5, train_to: "2017-01", score_from: "2017-03", score_to: "2017-08"}
+  tuning_overlap_windows: [W1, W2, W3]   # scoring months overlap Phase 6 tuning folds (2015-05 to 2016-06)
+  segments: [term_stratum, census_region]
+  vintage_min_defaults: 100   # per-month AUC reported only with at least this many defaults
+  max_score_month: "2017-08"  # hard stop: never past the calibration split
+
+phase8a:                  # fixed 2026-12-18 before any 8A result; fitted on train, judged on validation, never test
+  loss:
+    lgd_no_recovery_at: 0.9999       # LGD >= this = nothing recovered; 25% of train defaults -> two-part model
+    xgb: {max_depth: 4, eta: 0.05, num_boost_round: 300, min_child_weight: 50, subsample: 0.8, colsample_bytree: 0.8}
+    el_vintage_min_defaults: 100
+  reliability:
+    range_quantiles: [0.001, 0.999]  # per numeric input, from train: outside = out of range
+    rule_quantile: 0.999             # flag if out-of-range count or missing count exceeds train's 99.9th percentile
+    isolation_forest: {n_estimators: 200, max_samples: 256, train_sample: 200000}
+    target_flag_rate: 0.02           # total OOD flag rate, threshold set on validation (brief)
+    pd_interval: {bins: 20, nominal: 0.95, coverage_tolerance: 0.05}   # publish only if coverage within tolerance
+    subgroup_models: [xgb_monotone, lightgbm, scorecard]
+    income_bands: 5                  # train quintiles of annual income
+  survival:
+    horizons: [12, 24]               # validation loans have 24-31 months of follow-up; 36 not observable
+    prepay_months_before_maturity: 2 # fully paid at least this many months before maturity = prepayment (competing event)
+    cox_sample: 300000               # train rows for the Cox fit (statsmodels PHReg)
+    xgb_cox: {max_depth: 6, eta: 0.05, num_boost_round: 400, min_child_weight: 50, subsample: 0.8, colsample_bytree: 0.8}
+    ph_test_alpha: 0.01
+
+monitoring:               # Phase 10 thresholds (ASSUMPTIONS, common practice); never retrain or deploy automatically
+  reference: {source: "reports/final_test.json + reports/policy_tradeoff.csv (frozen test set)", auc: null, ks: null}
+  psi: {warn: 0.10, action: 0.25}
+  calibration_slope: {warn_outside: [0.90, 1.10], action_outside: [0.80, 1.20]}
+  band_default_rate: {warn_level: 0.95, action_level: 0.99}     # outside the expected binomial interval at this level
+  auc_drop: {warn: 0.02, action: 0.04}
+  ks_drop: {warn: 0.03, action: 0.05}
+  approval_rate_change_pp: {warn: 5, action: 10}
+  ood_rate_multiple: {warn: 2.0, action: 3.0}
+  referral_override_rate: {warn: 0.25, action: 0.40}
+  min_defaults_for_slope: 100
+  action_ladder: [investigate, recalibrate, retrain_as_challenger, retire]
+
+api:                      # Phase 10, fixed 2026-12-19
+  bundle_dir: models/bundles
+  golden_records_n: 20          # real calibration-split rows for the API-vs-offline golden check (brief: 20)
+  golden_records_strata: {approve_range: 8, near_cutoff: 6, above_break_even: 6}   # by Phase 7 PD vs approve_pd_max and break-even, so every decision path is exercised
+  active_version_file: models/bundles/ACTIVE   # one line: the version the API loads; changed only by `make rollback`
+  champion_version: v1.0.0
+  batch_max_rows: 1000
+  log_file: logs/api.log                       # request_id, model_version, decision, band, latency only
+  decision_db: data/runtime/decisions.sqlite   # append-only decision_log (never committed)
+  roles: [analyst, committee, admin]           # credentials from env API_KEYS="key:role,..." (see .env.example)
+  # Phase 9 stress: a missing income, DTI or inquiry count LOWERS the PD (median imputation), so a
+  # missing key input never reaches approve: it routes to refer (policy_rule)
+  key_inputs: [annual_inc, dti, fico_range_low, inq_last_6mths, acc_open_past_24mths, num_tl_op_past_12m,
+               revol_util, earliest_cr_line, installment]
+  publish_pd_interval: false                   # withdrawn: test coverage 0.65 vs nominal 0.95 (Phase 9)
+  disclaimer: >-
+    Research prototype built on 2007-2018 LendingClub loans. Not a lending decision, not financial
+    advice, not validated by any named human, and no regulatory compliance is claimed. Any real
+    lending use needs legal and regulatory review.
+  what_if_warning: >-
+    Shows how the model's estimate responds to one changed input. It is not financial advice, not a
+    promise of any decision, and a real-world change may not have this effect.
+
+referral:                 # Phase 10; service levels are ASSUMPTIONS for a one-person research project
+  reasons: [near_cutoff, outside_training_population, affordability_stretched, stale_bureau,
+            uncalibrated_stratum, tier_b_policy, sicr_review, policy_rule]
+  queues:
+    near_cutoff: credit_committee
+    affordability_stretched: credit_committee
+    policy_rule: credit_committee
+    outside_training_population: model_risk_committee
+    uncalibrated_stratum: model_risk_committee
+    stale_bureau: data_quality_review
+    tier_b_policy: credit_committee
+    sicr_review: credit_committee
+  due_business_days: 5
+  resolve_roles: [committee, admin]
+  read_roles: [analyst, committee, admin]
+
+phase9a:                  # fixed 2026-12-19 before any 9A result; reads saved test predictions only
+  book_definitions: [all_test_loans, policy_approved]
+  concentration_top_n: 3
+  concentration_dims: [census_region, purpose, term_stratum, vintage, band]
+  correlation:
+    estimate_on: [train, validation, calibration]   # development data only, never test
+    window_months: 36                                # most recent dev months, to limit trend inflation
+    cell_dims: [[vintage], [vintage, census_region]]
+    assumed_grid: [0.01, 0.03, 0.05, 0.10, 0.15, 0.20]   # labelled ASSUMED asset correlations
+    simulations: 200000
+    pd_buckets: 200
+    quantiles: [0.95, 0.99, 0.999]
+  policy:
+    apply_ood_refer: true          # rule line 4, available since Phase 8A
+    margin_grid_from: economics.margin_of_safety.grid
+  fairness:
+    approval_ratio_min: 0.80
+    groups: [census_region, income_band]
+
+phase9:                   # fixed 2026-12-18 BEFORE the test set is opened; the opening is one-time and logged
+  models: [scorecard, decision_tree, random_forest, hist_gradient_boosting, lightgbm, catboost, xgb_monotone, xgb_unconstrained]
+  champion: xgb_monotone
+  challenger: lightgbm
+  benchmark: scorecard
+  shap_sample: 10000              # stratified by default flag, test rows (brief: at most 10,000)
+  shap_dependence_top: 6
+  reasons_raise: 4                # brief: four factors that raise risk most
+  reasons_lower: 2                # and two that lower it most
+  stress_sample: 1000             # brief: 1,000 test applicants
+  stress_shocks: {income_pct: [-10, -20], dti_points: [5], loan_amount_pct: [20]}
+  stress_missing_features: [annual_inc, dti, fico_range_low, revol_util, inq_last_6mths, acc_open_past_24mths, emp_length]
+  counterfactual_sample: 1000     # declined + referred test applicants
+  counterfactual_max_features: 3
+  fairness:
+    approval_ratio_min: 0.80      # screening heuristic, not a legal test
+    calibration_gap_pp_max: 0.50  # |observed - mean PD| per group, percentage points
+    groups: [census_region, income_band]   # no protected attributes exist in the data
+  history_years_for_nepal_floor: 5
+
+calibration:               # Phase 7; rule fixed 2026-12-18 before any calibrated result
+  methods: [platt, isotonic]
+  strata: [pooled, term]   # product stratum = loan term; per-region calibrators are never fitted (CLAUDE.md rule 6)
+  choose_by: validation_log_loss
+  tie_log_loss: 0.00005    # within this, the simpler wins: platt before isotonic, pooled before term
+  slope_target: [0.9, 1.1]
+  slope_min_defaults: 100  # per-stratum slope reported only with at least this many defaults
+  pd_clip: [0.000001, 0.999999]
+  assess_models: [xgb_monotone, xgb_unconstrained, scorecard]   # full stratum reports; all 8 get overall metrics
+
+eda:                      # Phase 3, training rows only
+  n_bands: 10             # equal-frequency bands for default-rate-by-band charts
+  corr_threshold: 0.90    # |Spearman| above this = redundant pair
+  corr_sample_rows: 200000   # Spearman on a seeded sample of train rows (speed)
+  outlier_quantiles: [0.001, 0.01, 0.5, 0.99, 0.999]
+  era_min_share_filled: 0.50   # a field filled for less than this share of train is 'era-limited'
+
+features:                 # Phase 3 decisions (reports/eda_findings.md), implemented in Phase 4
+  exclude_era_limited:    # observed for < 50% of train AND missingness is a process change, not "no event"
+    joint_and_secondary_applicant: [annual_inc_joint, dti_joint, verification_status_joint, revol_bal_joint,
+      sec_app_fico_range_low, sec_app_fico_range_high, sec_app_earliest_cr_line, sec_app_inq_last_6mths,
+      sec_app_mort_acc, sec_app_open_acc, sec_app_revol_util, sec_app_open_act_il, sec_app_num_rev_accts,
+      sec_app_chargeoff_within_12_mths, sec_app_collections_12_mths_ex_med, sec_app_mths_since_last_major_derog]
+    bureau_block_dec_2015: [open_acc_6m, open_act_il, open_il_12m, open_il_24m, mths_since_rcnt_il, total_bal_il,
+      il_util, open_rv_12m, open_rv_24m, max_bal_bc, all_util, inq_fi, total_cu_tl, inq_last_12m]
+  structural_missing:     # missing = "no such event/account": keep, impute, add a missing indicator
+    [mths_since_last_delinq, mths_since_last_record, mths_since_last_major_derog, mths_since_recent_bc_dlq,
+     mths_since_recent_revol_delinq, mths_since_recent_inq, mths_since_recent_bc, mo_sin_old_il_acct]
+  era_missing_no_indicator: true   # 2012/2013 bureau block: impute only; an indicator would encode the era
+  sentinel_zero_to_missing: {columns: [mths_since_last_record, mths_since_last_delinq], issue_year_max: 2008}
+  invalid_to_missing: {annual_inc_le: 0, dti_lt: 0, dti_gt: 100}
+  cap_quantiles: [0.005, 0.995]    # fitted on train in the pipeline
+  drop_redundant: [fico_range_high, num_sats, num_rev_tl_bal_gt_0, tot_hi_cred_lim, avg_cur_bal]   # |Spearman| >= 0.90 partner kept
+  merge_levels: {home_ownership: {OTHER: [OTHER, NONE, ANY]}}
+  min_category_loans: 1000         # rarer levels -> 'other' (fitted on train)
+  missing_category_label: missing
+  sensitivity_train_start: "2013-01"   # Phase 5 ablation: train only on months with the full 2013 bureau block
+
+  # Phase 4. Expected effect on default risk, set from credit logic BEFORE the train sign check:
+  # "+" raises risk, "-" lowers it, "0" no prior (no constraint). Categoricals have no sign.
+  # A monotone constraint is used only if the sign is +/- AND the train band check agrees with
+  # |Spearman| >= monotone_min_abs_rho (reports/tables/feature_sign_check.csv).
+  monotone_min_abs_rho: 0.5
+  sign_check_min_group_rows: 5000   # sparse counts: ordered value groups of at least this many train loans
+  categorical: [emp_length, home_ownership, purpose, application_type]
+  expected_sign:
+    loan_amnt: "0"
+    term: "+"
+    annual_inc: "-"
+    dti: "+"
+    delinq_2yrs: "+"
+    credit_history_months: "-"
+    fico_range_low: "-"
+    inq_last_6mths: "+"
+    mths_since_last_delinq: "-"
+    mths_since_last_record: "-"
+    open_acc: "0"
+    pub_rec: "+"
+    revol_bal: "0"
+    revol_util: "+"
+    total_acc: "-"
+    collections_12_mths_ex_med: "+"
+    mths_since_last_major_derog: "-"
+    acc_now_delinq: "+"
+    tot_coll_amt: "+"
+    tot_cur_bal: "0"
+    total_rev_hi_lim: "-"
+    acc_open_past_24mths: "+"
+    bc_open_to_buy: "-"
+    bc_util: "+"
+    chargeoff_within_12_mths: "+"
+    delinq_amnt: "+"
+    mo_sin_old_il_acct: "-"
+    mo_sin_old_rev_tl_op: "-"
+    mo_sin_rcnt_rev_tl_op: "-"
+    mo_sin_rcnt_tl: "-"
+    mort_acc: "-"
+    mths_since_recent_bc: "-"
+    mths_since_recent_bc_dlq: "-"
+    mths_since_recent_inq: "-"
+    mths_since_recent_revol_delinq: "-"
+    num_accts_ever_120_pd: "+"
+    num_actv_bc_tl: "0"
+    num_actv_rev_tl: "0"
+    num_bc_sats: "0"
+    num_bc_tl: "0"
+    num_il_tl: "0"
+    num_op_rev_tl: "0"
+    num_rev_accts: "0"
+    num_tl_120dpd_2m: "+"
+    num_tl_30dpd: "+"
+    num_tl_90g_dpd_24m: "+"
+    num_tl_op_past_12m: "+"
+    pct_tl_nvr_dlq: "-"
+    percent_bc_gt_75: "+"
+    pub_rec_bankruptcies: "+"
+    tax_liens: "+"
+    total_bal_ex_mort: "0"
+    total_bc_limit: "-"
+    total_il_high_credit_limit: "0"
+    # derived (src/feature_engineering.py)
+    loan_to_income: "+"
+    principal_per_month_to_income: "+"
+    revol_bal_to_income: "+"
+    debt_ex_mort_to_income: "+"
+    open_to_total_acc: "0"
+    # lender set only
+    int_rate: "+"
+    installment: "0"
+    grade_ordinal: "+"
+    sub_grade_ordinal: "+"
+  lender_categorical: [verification_status, initial_list_status]
+
+evaluation:
+  bootstrap_resamples: 1000
+  ece_bins: 10            # equal-frequency
+  lift_bins: 10
+
+baselines:                # Phase 5: fixed settings, no tuning, no class weights, no early stopping
+  scorecard:
+    max_bins: 10
+    min_bin_share: 0.05
+    woe_smoothing: 0.5    # added to good/bad counts per bin
+    min_iv: 0.02          # weak predictors dropped
+    max_woe_corr: 0.80    # of a correlated WoE pair, keep the higher IV
+    max_features: 20
+    C: 1.0                # L2 logistic regression
+  decision_tree: {max_depth: 6, min_samples_leaf: 1000}
+  random_forest: {n_estimators: 300, min_samples_leaf: 200, max_features: sqrt, max_samples: 0.5}
+  hist_gradient_boosting: {max_iter: 300, learning_rate: 0.05, max_leaf_nodes: 31, min_samples_leaf: 200, early_stopping: false}
+  lightgbm: {n_estimators: 500, learning_rate: 0.05, num_leaves: 31, min_child_samples: 200, subsample: 0.8, subsample_freq: 1, colsample_bytree: 0.8, verbose: -1}
+  catboost: {iterations: 500, learning_rate: 0.05, depth: 6, verbose: 0}
+  importance_rows: 50000     # validation sample for permutation importance
+  importance_repeats: 2
+  comparisons_model: lightgbm   # model used for the random-split, train-from-2013 and lender-set comparisons
+
+affordability:            # Phase 4. Separate from PD. Thresholds are ASSUMPTIONS (common 36%/43% underwriting
+  flag: assumption        # conventions, not checked against any rulebook here); confirm before any real use.
+  dti_after_loan_ok_max: 36          # % of monthly income, excl. mortgage (LendingClub dti definition)
+  dti_after_loan_stretched_max: 43   # above this: unaffordable
+  payment_to_income_stretched_min: 15   # % : a single payment above this is at least 'stretched'
+
+stability:                # PSI rule of thumb (brief): <0.10 stable, 0.10-0.25 watch, >0.25 shifted
+  psi_bins: 10            # quantile bins fitted on train only
+  psi_top_categories: 30
+  psi_watch: 0.10
+  psi_shift: 0.25
+  psi_epsilon: 0.0001     # floor on bin shares so empty bins do not give infinite PSI
+  null_share_change_flag: 0.02   # missing-share change that counts as a missingness shift
+  absent_in_train_null_share: 0.99   # feature effectively unobserved in train: value PSI not measurable
+
+bands:
+  min_share_per_band: 0.10
+
+regulatory_mode:
+  active: nepal_nfrs9     # nepal_nfrs9 | basel_irb | ifrs9 | cecl
+  compliance_claim: none  # never "compliant"; the model card repeats this
+  verified_by_human: false   # set true only after a named person checks the current text
+  modes:
+    nepal_nfrs9:
+      source: "NRB NFRS 9 ECL Guidelines 2024, sections 9 and 11"
+      outputs: [pd_12m, pd_lifetime_or_term_assumption, lgd, ead_if_available, sicr_flag]
+      pd: {floor: 0.025, min_history_years: 5}
+      # Phase 1: lifetime = contractual term (36 or 60 months). Constant-hazard extension of pd_12m,
+      # times a multiplier checked on fully matured cohorts (reports/tables/term_assumption_check.csv).
+      # Labelled assumption_based everywhere; never called an empirically validated lifetime PD.
+      term_assumption: {basis: documented_conservative, months: contractual_term,
+                        method: constant_hazard_from_pd_12m,
+                        multiplier_rule: "max observed/constant-hazard lifetime ratio over matured cohorts with >= multiplier_min_cohort_loans loans, rounded up to 0.05",
+                        multiplier_min_cohort_loans: 1000,
+                        multiplier: 1.85}   # = reports/tables/term_assumption_multiplier.json; a test checks they agree
+      lgd: {value: 0.45, flag: nrb_minimum_assumption, apply_when: recovery_data_absent}
+      sicr:
+        absolute_lifetime_pd: 0.05
+        relative_increase: 1.00
+        combine: any      # the text lists separate indicators; confirm the rule
+        needs: origination_pd   # assessed on re-scoring only, never at intake
+    basel_irb:
+      outputs: [pd_12m, lgd, ead, maturity]
+      pd_floor: null
+      lgd: {basis: null, downturn: null}
+    ifrs9:
+      outputs: [pd_12m, pd_lifetime, lgd, ead, stage]
+      sicr: {policy: entity_defined, see: sicr_policy.md}
+    cecl:
+      outputs: [pd_lifetime_over_contractual_term, lgd, ead]
+      forecast: {reasonable_and_supportable_months: null}
+  governance:
+    bureau_max_age_days: null      # set in Phase 0, with a reason
+    stale_share_limit: null        # monthly share of stale bureau reports that triggers review
+    calibration_min_defaults_per_stratum: 500   # Phase 7: same evidence bar as the 500-defaults-per-split rule (Phase 2)
+
+phase10b:                 # fixed 2026-12-19 before any dashboard file was built; plots only saved test predictions
+  curve_points: 101         # ROC / precision-recall points per model (thresholds at PD quantiles)
+  reliability_bins: 10      # equal-frequency bins, as in Phase 7
+  cutoff_grid_pd: [0.010, 0.015, 0.020, 0.025, 0.030, 0.035, 0.0385, 0.040, 0.042335, 0.045, 0.050, 0.060, 0.070, 0.080, 0.100]
+  frontend_port: 8080
+  api_port: 8000

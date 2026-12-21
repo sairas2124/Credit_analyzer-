@@ -1,0 +1,124 @@
+{
+  "artifact": "v1.0.0 baseline",
+  "recomputed_on_test": false,
+  "method": "read existing report files; no model scoring and no test-set reload",
+  "written_utc": "2026-12-21T11:15:51+00:00",
+  "model_version": "v1.0.0",
+  "model_name": "xgb_monotone",
+  "calibrator_name": "platt_pooled",
+  "bundle_status": "champion_pending_validation",
+  "sources": {
+    "metrics": "reports/final_test.json",
+    "final_test_sha256": "e4590d771c1a338fad6f0e296dd4f2720ab746fd924c0f4f35030a707b0eb9a5",
+    "policy": "reports/policy_tradeoff.csv",
+    "bands": "reports/bands.csv",
+    "pd_interval": "reports/tables/audit_summary.json and configs/default.yaml publish_pd_interval",
+    "bundle_metadata": "models/bundles/v1.0.0/metadata.json"
+  },
+  "test_population": {
+    "split": "test",
+    "loans": 226512,
+    "defaults": 8479,
+    "default_rate": 0.037432895387440844
+  },
+  "metrics": {
+    "auc": 0.7020607372079017,
+    "auc_lo": 0.6963588483652761,
+    "auc_hi": 0.7073727354638444,
+    "ks": 0.29478130433828265,
+    "ks_lo": 0.2859930685482394,
+    "ks_hi": 0.305812193235751,
+    "gini": 0.4041214744158035,
+    "pr_auc": 0.08470721653871113,
+    "log_loss": 0.15036116646135697,
+    "brier": 0.03533827111375777,
+    "ece": 0.002760457391922973,
+    "ece_lo": 0.0023545224268676033,
+    "ece_hi": 0.0036455018051088244,
+    "mean_pd": 0.03922277433719856,
+    "observed_rate": 0.037432895387440844,
+    "cal_slope": 0.8865804761391752,
+    "cal_slope_lo": 0.858336816360334,
+    "cal_slope_hi": 0.9115151818965508,
+    "cutoff_approval_rate": 0.6789353323444233,
+    "cutoff_bad_rate_approved": 0.022206038221696242,
+    "cutoff_recall_defaults": 0.5972402405944097,
+    "cutoff_realised_profit_per_unit": 0.012355793202691336
+  },
+  "policy_on_test": {
+    "approve": 0.5225506816415907,
+    "refer": 0.10949088789997881,
+    "decline": 0.36795843045843046
+  },
+  "economics": {
+    "break_even_pd": 0.04233501010254075,
+    "margin_of_safety": 0.1,
+    "approve_pd_max": 0.03848637282049159,
+    "approve_pd_max_source_row": "policy_tradeoff.csv margin_of_safety=0.1 chosen_before_test=True"
+  },
+  "bands_xgb_monotone": [
+    {
+      "band": "Low",
+      "pd_from": 0.0,
+      "pd_to": 0.022220893328022476
+    },
+    {
+      "band": "Medium",
+      "pd_from": 0.022220893328022476,
+      "pd_to": 0.04233501010254075
+    },
+    {
+      "band": "High",
+      "pd_from": 0.04233501010254075,
+      "pd_to": 1.0
+    }
+  ],
+  "regulatory": {
+    "regulatory_mode": "nepal_nfrs9",
+    "compliance_claim": "none",
+    "verified_by_human": false,
+    "source": "configs/default.yaml regulatory_mode"
+  },
+  "pd_interval": {
+    "status": "withdrawn",
+    "publish_pd_interval": false,
+    "test_coverage_bins": 0.65,
+    "nominal": 0.95
+  },
+  "config": {
+    "archived_copy": "configs/archive/v1.0.0_default.yaml",
+    "current_default_yaml_sha256": "f9afa545dd9a9af6e565baa4db9ca2929b856cb10754d7b1b73197eed5f316a4",
+    "archive_sha256": "f9afa545dd9a9af6e565baa4db9ca2929b856cb10754d7b1b73197eed5f316a4",
+    "bundle_recorded_config_sha256": "5f46eee75f3d2cc6aefc03cfeb6efef922c08513c2e66c81cfde3c09a7f7abc5",
+    "archive_matches_current_default": true,
+    "archive_matches_bundle_config_hash": false,
+    "note": "Phase A did not edit configs/default.yaml. The archive is a byte copy of the file as it stands. That hash differs from config_sha256 stored in the v1.0.0 bundle metadata, so the working config has changed since the bundle was built."
+  },
+  "bundle_freeze": {
+    "active_pointer": "v1.0.0",
+    "frozen_directory": "models/bundles/v1.0.0",
+    "active_already_names_v1_0_0": true,
+    "copy_active_onto_bundle": "not performed",
+    "reason": "models/bundles/ACTIVE is a 7-byte pointer containing the text v1.0.0. models/bundles/v1.0.0 is already the bundle directory. Copying the pointer file over that directory would destroy the frozen artifacts. Freeze is the existing directory plus the hashes below. Files were marked read-only.",
+    "bundle_sha256_in_metadata": "6bc24ed2590b1411a976f2e21cdc65ad4c573c327013ce574ba55d94c73e7440",
+    "bundle_joblib_sha256_matches_metadata": true,
+    "files": {
+      "bundle.joblib": {
+        "bytes": 2497884,
+        "sha256": "6bc24ed2590b1411a976f2e21cdc65ad4c573c327013ce574ba55d94c73e7440"
+      },
+      "metadata.json": {
+        "bytes": 1167,
+        "sha256": "427fe031644908243258277aaf31d280ec2c84724621167955e98c6d3574d5db"
+      },
+      "preprocessing_pipeline.joblib": {
+        "bytes": 11624,
+        "sha256": "f6bfaf7ad5a6c449d02821f9f8e55ecab810e8ebc24d5b65b9d08dd793f30630"
+      },
+      "xgboost_model.joblib": {
+        "bytes": 4727942,
+        "sha256": "8638a1a47648b5226fddb46b2e4e2ba785b5359f1145c7d348bdf985509223b6"
+      }
+    }
+  }
+}

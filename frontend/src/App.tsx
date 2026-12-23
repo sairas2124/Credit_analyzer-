@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Header } from "./components/Header";
 import { TierBNotice } from "./components/States";
@@ -19,6 +20,9 @@ import { Stability } from "./features/dashboard/Stability";
 import { Portfolio } from "./features/dashboard/Portfolio";
 import { Monitoring } from "./features/dashboard/Monitoring";
 import { SessionProvider, useSession } from "./state/session";
+
+// KistaSathi (Nepal rules-based analyzer) lives at /k/* with its own theme and login.
+const KistaApp = lazy(() => import("./kista/KistaApp"));
 
 function Shell() {
   const { info, infoError } = useSession();
@@ -57,10 +61,11 @@ function Shell() {
 
 export default function App() {
   return (
-    <SessionProvider>
-      <BrowserRouter>
-        <Shell />
-      </BrowserRouter>
-    </SessionProvider>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/k/*" element={<Suspense fallback={null}><KistaApp /></Suspense>} />
+        <Route path="*" element={<SessionProvider><Shell /></SessionProvider>} />
+      </Routes>
+    </BrowserRouter>
   );
 }

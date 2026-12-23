@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from kista.auth import User, current_user, require
 from kista.calc import loan as L
+from kista.calc.fmt import to_bs
 from kista.calc.servicing import loan_status
 from kista.store import plain, rate_changes, today
 
@@ -29,7 +30,7 @@ class PaymentIn(Strict):
 
 
 class VerifyIn(Strict):
-    decision: Literal["verified", "rejected"]
+    result: Literal["verified", "rejected"]
     amount: float = Field(ge=0, le=1e10)
     paid_on: date
     reference: str | None = Field(None, max_length=80)
@@ -84,6 +85,7 @@ def get_loan(request: Request, loan_id: int, user: User = Depends(current_user))
     ln = loan_for(request, user, loan_id)
     st = status_of(request, ln)
     st["loan"] = {k: plain(ln[k]) for k in ("id", "product", "principal", "annual_rate_pct", "term_months", "disbursed_on", "first_due_date", "status", "is_example")}
+    st["loan"]["disbursed_on_bs"] = to_bs(ln["disbursed_on"])
     return st
 
 
@@ -120,7 +122,7 @@ def confirm_payment(request: Request, loan_id: int, body: PaymentIn, user: User 
 @router.post("/loans/{loan_id}/payments/{instalment_no}/verify", status_code=201)
 def verify_payment(request: Request, loan_id: int, instalment_no: int, body: VerifyIn, user: User = Depends(manager)):
     loan_for(request, user, loan_id)
-    ev = "manager_verified" if body.decision == "verified" else "manager_rejected"
+    ev = "manager_verified" if body.result == "verified" else "manager_rejected"
     request.app.state.db.one("INSERT INTO payment_event (loan_id, instalment_no, event, amount, paid_on, reference, actor) VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING seq",
                              (loan_id, instalment_no, ev, body.amount, body.paid_on, body.reference, user.id))
     request.state.log = {"event": ev}

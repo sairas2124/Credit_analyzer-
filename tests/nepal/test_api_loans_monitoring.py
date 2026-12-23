@@ -29,7 +29,7 @@ def pay(client, hb, hm, loan_id, no, amount, paid_on, verify=True):
     assert client.post(f"/loans/{loan_id}/payments", headers=hb, json={"instalment_no": no, "amount": amount, "paid_on": paid_on.isoformat()}).status_code == 201
     if verify:
         assert client.post(f"/loans/{loan_id}/payments/{no}/verify", headers=hm,
-                           json={"decision": "verified", "amount": amount, "paid_on": paid_on.isoformat()}).status_code == 201
+                           json={"result": "verified", "amount": amount, "paid_on": paid_on.isoformat()}).status_code == 201
 
 
 # ---------- roles ----------

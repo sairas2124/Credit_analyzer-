@@ -57,9 +57,9 @@ def loan_status(loan: dict, rate_changes: list[L.RateChange], events: list[dict]
         elif due < as_of:
             overdue_amount += r["instalment"] - paid
             oldest_unpaid = oldest_unpaid or due
-        if next_due is None and state != "paid" and due >= as_of:
-            next_due = r
         rows.append({**r, "paid_verified": round(paid, 2), "state": state, "due_bs": both_dates(due)["bs"]})
+        if next_due is None and state != "paid" and due >= as_of:
+            next_due = rows[-1]
     overdue_days = (as_of - oldest_unpaid).days if oldest_unpaid else 0
     prov = provision(outstanding, overdue_days, rules)
     alerts = []

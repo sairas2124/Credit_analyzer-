@@ -13,7 +13,7 @@ from kista.auth import User, require
 from kista.calc import loan as L
 from kista.calc import tools as T
 from kista.calc.assess import BUSINESS, assess, business_analysis, working_capital_limit
-from kista.calc.fmt import both_dates
+from kista.calc.fmt import both_dates, to_bs
 from kista.store import application_input, latest_decision, plain
 
 router = APIRouter(tags=["applications"])
@@ -152,6 +152,7 @@ def list_applications(request: Request, user: User = Depends(manager)):
     rows = plain(db.all("""SELECT a.id, a.borrower_id, b.full_name, a.product, a.amount, a.term_months, a.application_date, a.is_example, b.district
                            FROM application a JOIN borrower b ON b.id = a.borrower_id ORDER BY a.id DESC"""))
     for r in rows:
+        r["application_date_bs"] = to_bs(r["application_date"])
         d = latest_decision(db, r["id"])
         r["outcome"] = d["outcome"] if d else None
         r["loan_id"] = (db.one("SELECT id FROM loan WHERE application_id = %s", (r["id"],)) or {}).get("id")

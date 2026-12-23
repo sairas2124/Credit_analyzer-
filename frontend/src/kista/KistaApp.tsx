@@ -47,7 +47,7 @@ function Header() {
         {links.map(([to, label]) => <NavLink key={to} to={to}>{label}</NavLink>)}
       </nav>
       <div className="k-head-right">
-        <button className="k-lang" onClick={() => setLang(lang === "en" ? "ne" : "en")} aria-label="language">
+        <button className="k-lang" onClick={() => setLang(lang === "en" ? "ne" : "en")} title="Language / भाषा" lang={lang === "en" ? "ne" : "en"}>
           {lang === "en" ? "नेपाली" : "English"}
         </button>
         {me && <span>{me.name}</span>}

@@ -111,7 +111,6 @@ export function Analysis() {
               <td className="k-small">{x.source} ({x.source_date})</td><td>{!x.verified && <Unverified />}</td></tr>)}</tbody></table></div>
         </Card>
         {app.data && <Actions app={app.data} onDone={reload} />}
-        <p className="k-small k-muted">{r.disclaimer}</p>
       </>
     )}</Loaded>
   );
@@ -205,7 +204,7 @@ function Actions({ app, onDone }: { app: any; onDone: () => void }) {
   return (
     <Card title="Decision log">
       <div className="k-scroll"><table className="k-table"><thead><tr><th>#</th><th>Event</th><th>{t("outcome")}</th><th>By / reason</th></tr></thead>
-        <tbody>{app.decisions.map((d: any) => <tr key={d.seq}><td>{d.seq}</td><td>{d.event}</td><td><Status value={d.outcome ?? d.later_outcome} /></td><td className="k-small">{d.actor}{d.rationale ? `: ${d.rationale}` : ""}</td></tr>)}</tbody></table></div>
+        <tbody>{app.decisions.map((d: any) => <tr key={d.seq}><td>{d.seq}</td><td>{d.event}</td><td><Status value={d.outcome ?? d.later_outcome} /></td><td className="k-small">{d.actor_name ?? d.actor}{d.rationale ? `: ${d.rationale}` : ""}</td></tr>)}</tbody></table></div>
       <ErrorBox error={err} />
       <div className="k-grid two k-noprint">
         {last && last.event !== "referral_opened" && (

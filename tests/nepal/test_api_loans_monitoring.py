@@ -166,3 +166,17 @@ def test_evergreening_network_hazard_early_warning(client, users, db):
     ids = {f["id"] for x in ew["loans"] for f in x["flags"]}
     assert {"overdue", "hazard_season", "loan_use"} <= ids
     assert client.get("/monitoring/overdue", headers=m).status_code == 200
+
+
+def test_example_loader_outcomes(db, users, monkeypatch, client):
+    """The example loader goes through the API and yields approve, refer and decline."""
+    from kista import example_data
+    monkeypatch.setattr(example_data, "database_url", lambda: __import__("tests.nepal.conftest", fromlist=["TEST_URL"]).TEST_URL)
+    out = example_data.run("m1")
+    m = users["m1"]
+    apps = {a["id"]: a for a in client.get("/applications", headers=m).json()}
+    assert apps[out["refer_application"]]["outcome"] == "refer"
+    assert apps[out["decline_application"]]["outcome"] == "decline"
+    assert all(a["is_example"] for a in apps.values())
+    assert client.get(f"/loans/{out['overdue_loan']}", headers=m).json()["overdue_days"] > 0
+    assert client.get(f"/loans/{out['approve_loan']}", headers=m).json()["principal_paid"] > 0

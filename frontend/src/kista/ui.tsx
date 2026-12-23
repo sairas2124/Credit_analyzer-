@@ -66,9 +66,9 @@ export function Dates({ ad, bs }: { ad: string | null | undefined; bs?: string |
   const { t } = useLang();
   if (!ad) return <span className="k-muted">—</span>;
   return (
-    <span>
+    <span className="k-date">
       {ad} <span className="k-muted">{t("ad")}</span>
-      {bs !== undefined && <> · {bs ?? "—"} <span className="k-muted">{t("bs")}</span></>}
+      {bs !== undefined && <span className="k-date-bs">{bs ?? "—"} {t("bs")}</span>}
     </span>
   );
 }

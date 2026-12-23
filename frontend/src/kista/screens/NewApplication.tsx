@@ -92,7 +92,7 @@ export function NewApplication() {
       </Card>
       <Rows title={t("incomes")} rows={incomes} set={setIncomes} make={newIncome} add={t("add_income")} render={(r, u) => <>
         <Field label={t("kind")}><select value={r.kind} onChange={(e) => u("kind", e.target.value)}>{INCOME_KINDS.map((k) => <option key={k} value={k}>{t(k)}</option>)}</select></Field>
-        <Field label={t("amount")}><input inputMode="decimal" value={r.monthly_amount} onChange={(e) => u("monthly_amount", e.target.value)} /></Field>
+        <Field label={t("monthly_amount")}><input inputMode="decimal" value={r.monthly_amount} onChange={(e) => u("monthly_amount", e.target.value)} /></Field>
         <Field label={t("basis")}><select value={r.basis} onChange={(e) => u("basis", e.target.value)}><option value="declared">{t("declared")}</option><option value="verified">{t("verified")}</option></select></Field>
         <Field label={t("seasonal")}><input value={r.seasonal_months} onChange={(e) => u("seasonal_months", e.target.value)} /></Field>
       </>} />
@@ -110,7 +110,7 @@ export function NewApplication() {
       </>} />
       <Rows title={t("guarantors")} rows={guars} set={setGuars} make={newGuar} add={t("add_guarantor")} render={(r, u) => <>
         <Field label={t("full_name")}><input value={r.guarantor_name} onChange={(e) => u("guarantor_name", e.target.value)} /></Field>
-        <Field label={t("amount")}><input inputMode="decimal" value={r.amount} onChange={(e) => u("amount", e.target.value)} /></Field>
+        <Field label={t("guarantee_amount")}><input inputMode="decimal" value={r.amount} onChange={(e) => u("amount", e.target.value)} /></Field>
       </>} />
       {business && <Card title={t("business_figures")}><div className="k-fields">
         {Object.keys(biz).map((k) => <Field key={k} label={t(({ annual_cash_for_debt: "cash_for_debt", existing_annual_debt_service: "existing_debt_service" } as Record<string, string>)[k] ?? k)}>

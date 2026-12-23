@@ -39,7 +39,7 @@ export function Memo() {
           <h3>{t("documents")}</h3>
           <ol>{r.documents.map((d: any, i: number) => <li key={i}>{pick({ en: d.doc, ne: d.doc_ne })}</li>)}</ol>
           <h3>Decision log</h3>
-          <ul className="k-small">{ap.decisions.map((d: any) => <li key={d.seq}>#{d.seq} {d.ts.slice(0, 10)} {d.event} {d.outcome ?? d.later_outcome ?? ""} — {d.actor}{d.rationale ? `: ${d.rationale}` : ""}</li>)}</ul>
+          <ul className="k-small">{ap.decisions.map((d: any) => <li key={d.seq}>#{d.seq} {d.ts.slice(0, 10)} {d.event} {d.outcome ?? d.later_outcome ?? ""} — {d.actor_name ?? d.actor}{d.rationale ? `: ${d.rationale}` : ""}</li>)}</ul>
           <h3>{t("rules_applied")}</h3>
           <ul className="k-small">{r.rules_applied.map((x: any) => <li key={x.rule}>{x.label} — {x.kind === "nrb" ? "NRB (from brief)" : "bank policy"}, {x.verified ? "verified" : "unverified"}</li>)}</ul>
           <div className="k-sign"><div>Prepared by (credit officer)</div><div>Approved by (manager / committee)</div></div>

@@ -15,7 +15,7 @@ export function ManagerHome() {
     <>
       <h1>{t("dashboard")}</h1>
       <div className="k-card k-stats" aria-label="summary">
-        <div className="k-stat"><span className="k-muted">{t("new_application")}</span><b>{apps.data?.length ?? "…"}</b></div>
+        <div className="k-stat"><span className="k-muted">{t("applications")}</span><b>{apps.data?.length ?? "…"}</b></div>
         <div className="k-stat"><span className="k-muted">{t("referrals")}</span><b>{refs.data?.length ?? "…"}</b></div>
         <div className="k-stat"><span className="k-muted">{t("overdue")}</span><b>{over.data ? over.data.loans.filter((l: any) => l.overdue_days > 0).length : "…"}</b></div>
         <div className="k-stat"><span className="k-muted">{t("early_warning")}</span><b>{ew.data?.loans.length ?? "…"}</b></div>
@@ -30,7 +30,7 @@ export function ManagerHome() {
           <div>{rows.map((r) => <ReferralRow key={r.seq} r={r} onDone={() => { refs.reload(); apps.reload(); }} />)}</div>
         )}</Loaded>
       </Card>
-      <Card title={t("new_application")}>
+      <Card title={t("applications")}>
         <Loaded q={apps}>{(rows) => rows.length === 0 ? <p className="k-muted">{t("nothing")}</p> : (
           <div className="k-scroll"><table className="k-table">
             <thead><tr><th>#</th><th>{t("borrower")}</th><th>{t("product")}</th><th className="num">{t("amount")}</th><th>{t("application_date")}</th><th>{t("outcome")}</th></tr></thead>
@@ -40,7 +40,7 @@ export function ManagerHome() {
                 <td>{a.full_name} <ExampleBadge show={a.is_example} /></td>
                 <td>{t(a.product)}</td><td className="num"><Money value={a.amount} /></td>
                 <td><Dates ad={a.application_date} bs={a.application_date_bs} /></td>
-                <td><Status value={a.outcome} />{a.loan_id && <> · <Link to={`/k/loans/${a.loan_id}`}>{t("loans")} {a.loan_id}</Link></>}</td>
+                <td><Status value={a.outcome} />{a.loan_id && <> · <Link to={`/k/loans/${a.loan_id}`}>{t("loan_no")} #{a.loan_id}</Link></>}</td>
               </tr>))}</tbody>
           </table></div>
         )}</Loaded>
@@ -100,7 +100,7 @@ function BorrowerRow({ b, onDone }: { b: any; onDone: () => void }) {
   return (
     <tr>
       <td>{b.id}</td><td>{b.full_name} <ExampleBadge show={b.is_example} /></td><td>{b.occupation ?? "—"}</td>
-      <td>{b.has_login ? <Status value="pass" /> : (
+      <td>{b.has_login ? <span>✔ {t("linked")}</span> : (
         <form onSubmit={link} className="k-row" aria-label={`link ${b.id}`}>
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="borrower@email" required />
           <button className="k-btn secondary">{t("save")}</button><ErrorBox error={err} />

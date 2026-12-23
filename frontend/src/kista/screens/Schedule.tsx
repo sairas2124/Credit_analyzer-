@@ -14,6 +14,7 @@ export function LoanSchedule() {
   const { t, pick } = useLang();
   const q = useK<any>(`/loans/${id}`);
   const manager = me?.role === "manager";
+  const [all, setAll] = useState(false);
   return (
     <Loaded q={q}>{(s) => (
       <>
@@ -40,16 +41,24 @@ export function LoanSchedule() {
         <Card title={t("schedule")}>
           <div className="k-scroll"><table className="k-table">
             <thead><tr><th>#</th><th>{t("due_date")}</th><th className="num">{t("instalment")}</th><th className="num">{t("principal")}</th><th className="num">{t("interest")}</th><th className="num">{t("balance")}</th><th>{t("state")}</th></tr></thead>
-            <tbody>{s.schedule.rows.map((r: any) => (
+            <tbody>{(all ? s.schedule.rows : window12(s.schedule.rows)).map((r: any) => (
               <tr key={r.no}><td>{r.no}</td><td><Dates ad={r.due_date} bs={r.due_bs} /></td><td className="num"><Money value={r.instalment} words={false} /></td>
                 <td className="num"><Money value={r.principal} words={false} /></td><td className="num"><Money value={r.interest} words={false} /></td>
                 <td className="num"><Money value={r.closing} words={false} /></td><td><Status value={r.state} /></td></tr>))}</tbody>
           </table></div>
+          {s.schedule.rows.length > 12 && <button className="k-btn secondary k-more" onClick={() => setAll(!all)}>{all ? t("show_less") : `${t("show_all")} (${s.schedule.rows.length})`}</button>}
         </Card>
         {manager && <ManagerLoanTools loanId={Number(id)} onDone={q.reload} />}
       </>
     )}</Loaded>
   );
+}
+
+/** Twelve rows around today: the last two settled and the next ones (layout only). */
+function window12(rows: any[]) {
+  const i = rows.findIndex((r) => r.state !== "paid");
+  const start = Math.max(0, (i < 0 ? rows.length : i) - 2);
+  return rows.slice(start, start + 12);
 }
 
 function PayForm({ loanId, next, onDone }: { loanId: number; next: any; onDone: () => void }) {
@@ -69,7 +78,7 @@ function PayForm({ loanId, next, onDone }: { loanId: number; next: any; onDone: 
       <p className="k-small k-muted">{t("no_money")}</p>
       <form onSubmit={submit} className="k-fields" aria-label="confirm payment">
         <Field label={`${t("instalment")} #`}><input inputMode="numeric" value={f.instalment_no} onChange={(e) => setF({ ...f, instalment_no: e.target.value })} /></Field>
-        <Field label={t("amount")}><input inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
+        <Field label={t("amount_paid")}><input inputMode="decimal" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
         <Field label={t("paid_on")}><input type="date" value={f.paid_on} onChange={(e) => setF({ ...f, paid_on: e.target.value })} /></Field>
         <Field label={t("reference")}><input value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></Field>
         <div><button className="k-btn">{t("confirm_payment")}</button></div>

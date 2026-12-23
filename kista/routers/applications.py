@@ -168,7 +168,7 @@ def get_application(request: Request, app_id: int, user: User = Depends(manager)
     a["borrower"] = plain(db.one("SELECT id, full_name, date_of_birth, district, occupation, sector, employment_end, visa_end, lease_end, is_example FROM borrower WHERE id = %s", (a["borrower_id"],)))
     for t in ("income", "obligation", "collateral", "guarantee", "cib_check"):
         a[t] = plain(db.all(f"SELECT * FROM {t} WHERE application_id = %s ORDER BY id", (app_id,)))
-    a["decisions"] = plain(db.all("SELECT * FROM decision_log WHERE application_id = %s ORDER BY seq", (app_id,)))
+    a["decisions"] = plain(db.all("SELECT d.*, u.display_name AS actor_name FROM decision_log d LEFT JOIN app_user u ON u.id = d.actor WHERE d.application_id = %s ORDER BY d.seq", (app_id,)))
     a["loan_id"] = (db.one("SELECT id FROM loan WHERE application_id = %s", (app_id,)) or {}).get("id")
     return a
 

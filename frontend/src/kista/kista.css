@@ -12,6 +12,11 @@
 }
 .kista * { box-sizing: border-box; }
 .kista a { color: var(--olive-dark); }
+.kista a.k-btn { color: #fff; text-decoration: none; display: inline-flex; align-items: center; }
+.kista a.k-btn.secondary { color: var(--olive-dark); }
+.k-table td.num, .k-table .k-date, .k-table .k-money { white-space: nowrap; }
+.k-date-bs { display: block; color: var(--muted); font-size: .82em; }
+.k-more { margin-top: .6rem; }
 .kista h1 { font-size: 1.3rem; margin: .2rem 0 .8rem; }
 .kista h2 { font-size: 1.1rem; margin: 0 0 .6rem; }
 .kista h3 { font-size: 1rem; margin: 1rem 0 .4rem; }

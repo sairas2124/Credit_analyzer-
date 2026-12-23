@@ -1,6 +1,6 @@
 PYTHON ?= python3.12
 
-.PHONY: setup smoke data target splits eda features baselines tune calibrate select phase8a phase9 phase9a bundle api openapi monitor rollback report validate test frontend-setup types up down e2e dashboard reproduce
+.PHONY: setup smoke data target splits eda features baselines tune calibrate select phase8a phase9 phase9a bundle api openapi monitor rollback report validate test frontend-setup types up down e2e dashboard reproduce kista-setup kista-migrate kista-auth kista-api kista-grant kista-example kista-test
 
 PY := .venv/bin/python
 
@@ -129,3 +129,30 @@ e2e:
 
 reproduce: data target splits eda features baselines tune calibrate select phase8a phase9 phase9a bundle monitor dashboard report validate test
 	@echo "reproduce: Phases 0-10 rebuilt (API: make api)"
+
+# ---- KistaSathi (Nepal rules-based analyzer; docs/nepal/PLAN.md). Separate from the US model. ----
+KISTA_ENV = . kista/env.sh;
+
+kista-setup:
+	.venv/bin/uv pip install --python $(PY) -r requirements-nepal.txt
+	cd auth-server && npm ci --no-audit --no-fund
+
+kista-migrate:
+	$(KISTA_ENV) $(PY) -m kista.db && cd auth-server && node migrate.js
+
+kista-auth:
+	$(KISTA_ENV) cd auth-server && node server.js
+
+kista-api:
+	$(KISTA_ENV) $(PY) -m uvicorn kista.app:app --host 127.0.0.1 --port 8100 --no-access-log
+
+kista-grant:
+	@test -n "$(USER_ID)" -a -n "$(ROLE)" || (echo 'usage: make kista-grant USER_ID=... ROLE=manager NAME="..."' && exit 1)
+	$(KISTA_ENV) $(PY) -m kista.admin grant "$(USER_ID)" "$(ROLE)" "$(NAME)"
+
+kista-example:
+	$(KISTA_ENV) $(PY) -m kista.example_data
+
+kista-test:
+	mkdir -p reports/nepal
+	KISTA_NO_AUTOLOAD=1 $(PY) -m pytest -q tests/nepal | tee reports/nepal/test_log.txt

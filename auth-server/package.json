@@ -1,0 +1,14 @@
+{
+  "name": "kista-auth-server",
+  "private": true,
+  "type": "module",
+  "description": "Self-hosted Better Auth for KistaSathi (local development and a bank's own server). Neon Auth replaces it when used.",
+  "scripts": {
+    "migrate": "node migrate.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "better-auth": "1.7.31",
+    "pg": "8.23.1"
+  }
+}

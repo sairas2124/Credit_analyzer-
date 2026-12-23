@@ -1,0 +1,96 @@
+# KistaSathi rulebook: the ONE file for NRB values and bank-policy settings.
+#
+# Every value has: value, source, source_date, verified (always false until a named person checks
+# it against the current NRB text; then set verified: true and add verified_by and verified_on).
+# The screen shows "unverified" for every value with verified: false.
+#
+# Rules are versioned by effective date. To change a rule, ADD a new version with a later
+# effective_from; never edit an old one. The rulebook screen shows which application files the
+# change would affect before it takes effect.
+#
+# compliance_claim stays none: this is decision support, not a bank's approved credit policy.
+compliance_claim: none
+
+sources:
+  brief: &brief "KistaSathi project brief (user-supplied); NRB directive text not read in this project"
+  policy: &policy "Bank policy placeholder chosen by the developer (assumption); the bank must set it"
+
+versions:
+  - version: "2026-12-brief"
+    effective_from: 2026-12-23
+    effective_from_note: "Date the values were received. The NRB effective date is not known (unverified)."
+    nrb:
+      home_first:
+        max_amount_npr:      {value: 30000000, unit: NPR,   source: *brief, source_date: 2026-12-23, verified: false, label: "First home: maximum loan Rs 3 crore"}
+        max_term_years:      {value: 40,       unit: years, source: *brief, source_date: 2026-12-23, verified: false, label: "First home: maximum term 40 years"}
+        ltv_max:             {value: 0.80,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "First home: loan-to-value at most 80%"}
+        max_floor_area_sqft: {value: 3000,     unit: sqft,  source: *brief, source_date: 2026-12-23, verified: false, label: "First home: floor area at most 3,000 sq ft"}
+        rental_income_counted: {value: false,  unit: flag,  source: *brief, source_date: 2026-12-23, verified: false, label: "First home: rental income is not counted"}
+      home_other:
+        ltv_max:             {value: 0.70,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Other home: loan-to-value at most 70%"}
+      dti:
+        home_property_max:   {value: 0.70,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Debt-to-income at most 70% (home / property loans)"}
+        other_non_business_max: {value: 0.50,  unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Debt-to-income at most 50% (other non-business instalment loans)"}
+      provision:
+        # overdue months -> provision rate. Class names are the usual NRB loan classes (assumption:
+        # the brief gives only the rates).
+        buckets:
+          value:
+            - {max_overdue_months: 1,    class: pass,        rate: 0.01}
+            - {max_overdue_months: 3,    class: watchlist,   rate: 0.05}
+            - {max_overdue_months: 6,    class: substandard, rate: 0.25}
+            - {max_overdue_months: 12,   class: doubtful,    rate: 0.50}
+            - {max_overdue_months: null, class: loss,        rate: 1.00}
+          unit: table
+          source: *brief
+          source_date: 2026-12-23
+          verified: false
+          label: "Provision by months overdue: up to 1 month 1%, 1-3 months 5%, 3-6 months 25%, 6-12 months 50%, over 1 year 100%"
+      vehicle:
+        ltv_private:         {value: 0.60,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Private vehicle (incl. EV): loan-to-value at most 60%"}
+        ltv_private_ev:      {value: 0.60,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Private EV: loan-to-value at most 60%"}
+        ltv_large_public_ev: {value: 0.80,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Large public EV: loan-to-value at most 80%"}
+        ltv_other_public:    {value: null,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Other public vehicle: not given in the brief (not set)"}
+      working_capital:
+        simple_cap_npr:      {value: 20000000, unit: NPR,   source: *brief, source_date: 2026-12-23, verified: false, label: "Working capital up to Rs 2 crore may be set at 20% of annual sales"}
+        simple_cap_manufacturing_npr: {value: 40000000, unit: NPR, source: *brief, source_date: 2026-12-23, verified: false, label: "Manufacturing: the same method up to Rs 4 crore"}
+        sales_share:         {value: 0.20,     unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Working capital = 20% of annual sales"}
+      limits:
+        blacklist_rule:      {value: null,     unit: rule,  source: *brief, source_date: 2026-12-23, verified: false, label: "Blacklist rule: not confirmed (not set)"}
+        single_obligor_limit: {value: null,    unit: ratio, source: *brief, source_date: 2026-12-23, verified: false, label: "Single-obligor limit: not confirmed (not set)"}
+      rate_rise:
+        flag_absorbed:       {value: true,     unit: flag,  source: *brief, source_date: 2026-12-23, verified: false, label: "Flag a rate rise absorbed without raising the instalment"}
+
+    # Bank policy: NOT NRB values. Placeholders the bank must set; shown as "bank policy (assumption)".
+    policy:
+      near_limit_margin:     {value: 0.05,  unit: ratio,  source: *policy, source_date: 2026-12-23, verified: false, label: "Refer when within 5 percentage points of an LTV or DTI limit"}
+      max_age_at_maturity:   {value: 65,    unit: years,  source: *policy, source_date: 2026-12-23, verified: false, label: "Borrower age at loan end at most 65"}
+      max_declared_income_share: {value: 0.50, unit: ratio, source: *policy, source_date: 2026-12-23, verified: false, label: "Refer when more than half the counted income is declared, not verified"}
+      dscr_min:              {value: 1.25,  unit: ratio,  source: *policy, source_date: 2026-12-23, verified: false, label: "Business loans: debt service coverage at least 1.25"}
+      stress:
+        value: {rate_up_pp: 2.0, income_down: 0.20, remittance_down: 0.30, property_value_down: 0.20}
+        unit: scenario
+        source: *policy
+        source_date: 2026-12-23
+        verified: false
+        label: "Stress test: rate +2 points, income -20%, remittance -30%, property value -20%"
+      collateral:
+        value:
+          land:          {haircut: 0.30, auction_months: 18, auction_cost: 0.05}
+          house_land:    {haircut: 0.25, auction_months: 18, auction_cost: 0.05}
+          apartment:     {haircut: 0.30, auction_months: 18, auction_cost: 0.05}
+          vehicle:       {haircut: 0.40, auction_months: 6,  auction_cost: 0.05}
+          fixed_deposit: {haircut: 0.05, auction_months: 0,  auction_cost: 0.00}
+          other:         {haircut: 0.50, auction_months: 12, auction_cost: 0.05}
+        unit: table
+        source: *policy
+        source_date: 2026-12-23
+        verified: false
+        label: "Realisable value: haircut, months to auction and auction cost by collateral type"
+      early_warning:
+        value: {late_days: 15, visa_end_months: 6, statement_income_gap: 0.20, quarter_end_days: 7, evergreen_days: 30}
+        unit: table
+        source: *policy
+        source_date: 2026-12-23
+        verified: false
+        label: "Early-warning thresholds"

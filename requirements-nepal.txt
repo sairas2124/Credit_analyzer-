@@ -1,0 +1,5 @@
+# KistaSathi extras on top of requirements.txt (same venv). Pinned.
+PyJWT[crypto]==2.15.1
+cryptography==51.0.1
+psycopg[binary]==3.3.11
+nepali-datetime==1.0.8.5

@@ -51,13 +51,22 @@ def pct(x: float | None, d: int = 1) -> str:
     return "not available" if x is None else f"{100 * x:.{d}f}%"
 
 
-def to_bs(d: date) -> str:
-    return nepali_datetime.date.from_datetime_date(d).strftime("%Y-%m-%d")
+def _bs(d: date):
+    """None outside the converter's table (BS 1975-2100, about AD 1918-2044): shown as 'BS not available'."""
+    try:
+        return nepali_datetime.date.from_datetime_date(d)
+    except (OverflowError, ValueError):
+        return None
 
 
-def bs_label(d: date) -> str:
-    b = nepali_datetime.date.from_datetime_date(d)
-    return f"{b.day} {BS_MONTHS_EN[b.month - 1]} {b.year}"
+def to_bs(d: date) -> str | None:
+    b = _bs(d)
+    return b.strftime("%Y-%m-%d") if b else None
+
+
+def bs_label(d: date) -> str | None:
+    b = _bs(d)
+    return f"{b.day} {BS_MONTHS_EN[b.month - 1]} {b.year}" if b else None
 
 
 def both_dates(d: date) -> dict:

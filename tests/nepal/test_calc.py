@@ -328,3 +328,7 @@ def test_rate_rise_absorbed_flag():
     assert raised == []
     neg = rate_rise_flags(5_000_000, 10, 240, date(2027, 1, 15), [L.RateChange(date(2027, 6, 1), 13.0, e)])
     assert neg[0]["negative_amortization"] and "debt grows" in neg[0]["en"]
+
+
+def test_bs_out_of_table_is_none():
+    assert to_bs(date(2050, 1, 1)) is None

@@ -33,6 +33,7 @@ def create_app(db: Database | None = None, auth_settings: dict | None = None, ke
     s = app.state.auth_settings
     app.state.key_resolver = key_resolver or (auth.jwks_key_resolver(s["jwks_url"]) if s else None)
     app.state.rules = Rulebook.load()
+    app.state.disclaimer = DISCLAIMER
     audit_log.setup(log_file or Path(os.environ.get("KISTA_LOG_FILE", ROOT / "logs" / "kista_api.jsonl")))
 
     @app.middleware("http")
@@ -65,14 +66,9 @@ def create_app(db: Database | None = None, auth_settings: dict | None = None, ke
         return {"status": "ok", "database": app.state.db is not None, "auth": app.state.auth_settings is not None,
                 "rule_versions": [v.version for v in app.state.rules.versions]}
 
-    from kista.routers import people
-    app.include_router(people.router)
-    for name in ("applications", "loans", "monitoring", "rulebook"):
-        try:
-            mod = __import__(f"kista.routers.{name}", fromlist=["router"])
-        except ModuleNotFoundError:
-            continue
-        app.include_router(mod.router)
+    from kista.routers import applications, people, rulebook
+    for r in (people.router, applications.router, rulebook.router):
+        app.include_router(r)
     return app
 
 

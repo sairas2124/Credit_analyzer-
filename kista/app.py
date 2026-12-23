@@ -66,8 +66,8 @@ def create_app(db: Database | None = None, auth_settings: dict | None = None, ke
         return {"status": "ok", "database": app.state.db is not None, "auth": app.state.auth_settings is not None,
                 "rule_versions": [v.version for v in app.state.rules.versions]}
 
-    from kista.routers import applications, people, rulebook
-    for r in (people.router, applications.router, rulebook.router):
+    from kista.routers import applications, loans, monitoring, people, rulebook
+    for r in (people.router, applications.router, rulebook.router, loans.router, monitoring.router):
         app.include_router(r)
     return app
 

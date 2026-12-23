@@ -1,0 +1,10 @@
+
+Running 5 tests using 1 worker
+
+  ✓  1 e2e-kista/kista.spec.ts:16:1 › manager: dashboard, analysis with reasons and unverified rules, memo, Nepali (1.6s)
+  ✓  2 e2e-kista/kista.spec.ts:36:1 › manager: consent first, then borrower and application, then analysis (1.7s)
+  ✓  3 e2e-kista/kista.spec.ts:68:1 › manager: monitoring and rulebook (1.7s)
+  ✓  4 e2e-kista/kista.spec.ts:83:1 › borrower: own loan only, schedule with BS dates, no manager pages (2.9s)
+  ✓  5 e2e-kista/kista.spec.ts:99:1 › borrower on a phone: confirm a payment (1.3s)
+
+  5 passed (9.6s)

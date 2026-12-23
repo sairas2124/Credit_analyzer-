@@ -1,0 +1,8 @@
+ RUN  v5.1.2 /Users/sairaspulami/Desktop/credit_analyzer-/frontend
+
+
+ Test Files  6 passed (6)
+      Tests  86 passed (86)
+   Start at  22:24:50
+   Duration  1.21s (environment 54%, tests 18%, setup 13%, import 12%, transform 2%)
+

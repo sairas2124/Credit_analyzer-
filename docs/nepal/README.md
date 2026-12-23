@@ -50,6 +50,9 @@ make kista-example
 #    To link a borrower login to the first example borrower:
 #    . kista/env.sh && .venv/bin/python -m kista.example_data --link-borrower-email <their email>
 ```
+Better Auth encrypts its signing key with `BETTER_AUTH_SECRET`. If you change the secret, clear
+the old key so a new one is made: `psql -d kistasathi_dev -c 'delete from kista_auth.jwks'`.
+
 Borrowers create their own login. A manager then links it to the borrower record from the
 dashboard ("Link borrower login"). The borrower must have signed in once first.
 

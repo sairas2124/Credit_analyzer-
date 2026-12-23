@@ -53,10 +53,10 @@ def verify(request: Request, authorization: str | None) -> dict:
 def current_user(request: Request, authorization: str | None = Header(None)) -> User:
     claims = verify(request, authorization)
     db = request.app.state.db
-    with db.conn() as c:
-        c.execute("INSERT INTO auth_identity (sub, email) VALUES (%s, %s) ON CONFLICT (sub) DO UPDATE SET email = EXCLUDED.email",
-                  (claims["sub"], claims.get("email")))
-        row = c.execute("SELECT id, role, display_name FROM app_user WHERE id = %s", (claims["sub"],)).fetchone()
+    row = db.one("WITH seen AS (INSERT INTO auth_identity (sub, email) VALUES (%s, %s) ON CONFLICT (sub) DO UPDATE "
+                 "SET email = EXCLUDED.email WHERE auth_identity.email IS DISTINCT FROM EXCLUDED.email) "
+                 "SELECT id, role, display_name FROM app_user WHERE id = %s",
+                 (claims["sub"], claims.get("email"), claims["sub"]))
     if row is None:
         raise HTTPException(403, "no KistaSathi role: ask a manager to link your login")
     return User(row["id"], row["role"], row["display_name"])

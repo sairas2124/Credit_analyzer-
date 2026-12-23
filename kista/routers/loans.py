@@ -12,7 +12,7 @@ from kista.auth import User, current_user, require
 from kista.calc import loan as L
 from kista.calc.fmt import to_bs
 from kista.calc.servicing import loan_status
-from kista.store import plain, rate_changes, today
+from kista.store import group_by, plain, rate_changes, rate_changes_for, today
 
 router = APIRouter(tags=["loans"])
 manager = require("manager")
@@ -57,11 +57,20 @@ def loan_for(request: Request, user: User, loan_id: int) -> dict:
     return ln
 
 
-def status_of(request: Request, ln: dict, as_of: date | None = None) -> dict:
+def statuses_of(request: Request, loans: list[dict], as_of: date | None = None) -> dict[int, dict]:
+    """Status of many loans with two queries in all (not two per loan)."""
+    if not loans:
+        return {}
     db = request.app.state.db
-    ev = db.all("SELECT * FROM payment_event WHERE loan_id = %s ORDER BY seq", (ln["id"],))
+    ids = [ln["id"] for ln in loans]
+    ev = group_by(plain(db.all("SELECT * FROM payment_event WHERE loan_id = ANY(%s) ORDER BY seq", (ids,))), "loan_id")
+    rc = rate_changes_for(db, ids)
     rules = request.app.state.rules.for_date(as_of or today())
-    return loan_status(plain(ln), rate_changes(db, ln["id"]), plain(ev), rules, as_of or today())
+    return {ln["id"]: loan_status(plain(ln), rc.get(ln["id"], []), ev.get(ln["id"], []), rules, as_of or today()) for ln in loans}
+
+
+def status_of(request: Request, ln: dict, as_of: date | None = None) -> dict:
+    return statuses_of(request, [ln], as_of)[ln["id"]]
 
 
 @router.get("/loans")
@@ -70,9 +79,9 @@ def list_loans(request: Request, user: User = Depends(current_user)):
     q = "SELECT l.*, b.full_name, b.user_id FROM loan l JOIN borrower b ON b.id = l.borrower_id"
     rows = db.all(q + (" WHERE b.user_id = %s ORDER BY l.id" if user.role == "borrower" else " ORDER BY l.id"),
                   (user.id,) if user.role == "borrower" else None)
-    out = []
+    out, sts = [], statuses_of(request, rows)
     for ln in rows:
-        st = status_of(request, ln)
+        st = sts[ln["id"]]
         out.append({"id": ln["id"], "full_name": ln["full_name"], "product": ln["product"], "principal": float(ln["principal"]),
                     "annual_rate_pct": float(ln["annual_rate_pct"]), "outstanding": st["outstanding"], "overdue_days": st["overdue_days"],
                     "class": st["classification"]["class"], "next_due": st["next_due"], "is_example": ln["is_example"],
@@ -133,8 +142,10 @@ def verify_payment(request: Request, loan_id: int, instalment_no: int, body: Ver
 def my_alerts(request: Request, user: User = Depends(require("borrower"))):
     db = request.app.state.db
     out = []
-    for ln in db.all("SELECT l.*, b.user_id FROM loan l JOIN borrower b ON b.id = l.borrower_id WHERE b.user_id = %s ORDER BY l.id", (user.id,)):
-        for a in status_of(request, ln)["alerts"]:
+    loans = db.all("SELECT l.*, b.user_id FROM loan l JOIN borrower b ON b.id = l.borrower_id WHERE b.user_id = %s ORDER BY l.id", (user.id,))
+    sts = statuses_of(request, loans)
+    for ln in loans:
+        for a in sts[ln["id"]]["alerts"]:
             out.append({"loan_id": ln["id"], **a})
     order = {"red": 0, "warning": 1, "reminder": 2}
     return sorted(out, key=lambda a: order.get(a["kind"], 3))

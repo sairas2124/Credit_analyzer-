@@ -13,8 +13,8 @@ from kista.calc import monitor as M
 from kista.calc.loan import emi
 from kista.calc import statement as S
 from kista.calc.servicing import loan_status
-from kista.routers.loans import status_of
-from kista.store import plain, rate_changes, today
+from kista.routers.loans import statuses_of
+from kista.store import group_by, plain, rate_changes_for, today
 
 router = APIRouter(tags=["monitoring"])
 manager = require("manager")
@@ -43,8 +43,10 @@ def _active(db):
 @router.get("/monitoring/overdue")
 def overdue(request: Request, user: User = Depends(manager)):
     rows, by_class = [], {}
-    for ln in _active(request.app.state.db):
-        st = status_of(request, ln)
+    loans = _active(request.app.state.db)
+    sts = statuses_of(request, loans)
+    for ln in loans:
+        st = sts[ln["id"]]
         c = st["classification"]
         rows.append({"loan_id": ln["id"], "full_name": ln["full_name"], "product": ln["product"], "is_example": ln["is_example"],
                      "outstanding": st["outstanding"], "overdue_days": st["overdue_days"], "overdue_amount": st["overdue_amount"],
@@ -62,14 +64,25 @@ def early_warning(request: Request, user: User = Depends(manager)):
     db = request.app.state.db
     th = request.app.state.rules.for_date(today()).v("policy.early_warning")
     out = []
-    for ln in _active(db):
-        st = status_of(request, ln)
-        ev = plain(db.all("SELECT * FROM payment_event WHERE loan_id = %s ORDER BY seq", (ln["id"],)))
-        hz = db.all("SELECT hazard, level, months FROM hazard_entry WHERE lower(district) = lower(%s)", (ln["district"] or "",)) if ln["district"] else []
-        inc = plain(db.all("SELECT kind FROM income WHERE application_id = %s", (ln["application_id"],))) if ln["application_id"] else []
-        s = db.one("SELECT summary FROM statement_summary WHERE application_id = %s ORDER BY id DESC LIMIT 1", (ln["application_id"],)) if ln["application_id"] else None
-        uses = plain(db.all("SELECT amount, verified FROM loan_use WHERE loan_id = %s", (ln["id"],)))
-        flags = M.early_warning(st, plain(ln), plain({"visa_end": ln["visa_end"]}), ev, hz, inc, s["summary"] if s else None, uses, th, today())
+    loans = _active(db)
+    if not loans:
+        return {"loans": out, "decides": False}
+    sts = statuses_of(request, loans)
+    ids = [ln["id"] for ln in loans]
+    apps = [ln["application_id"] for ln in loans if ln["application_id"]]
+    evs = group_by(plain(db.all("SELECT * FROM payment_event WHERE loan_id = ANY(%s) ORDER BY seq", (ids,))), "loan_id")
+    hzs = group_by(db.all("SELECT lower(district) AS d, hazard, level, months FROM hazard_entry ORDER BY id"), "d")
+    incs = group_by(plain(db.all("SELECT application_id, kind FROM income WHERE application_id = ANY(%s) ORDER BY id", (apps,))), "application_id")
+    sums = {r["application_id"]: r["summary"] for r in db.all(
+        "SELECT DISTINCT ON (application_id) application_id, summary FROM statement_summary WHERE application_id = ANY(%s) ORDER BY application_id, id DESC", (apps,))}
+    usess = group_by(plain(db.all("SELECT loan_id, amount, verified FROM loan_use WHERE loan_id = ANY(%s) ORDER BY id", (ids,))), "loan_id")
+    for ln in loans:
+        st = sts[ln["id"]]
+        hz = [{k: h[k] for k in ("hazard", "level", "months")} for h in hzs.get((ln["district"] or "").lower(), [])] if ln["district"] else []
+        inc = [{"kind": r["kind"]} for r in incs.get(ln["application_id"], [])]
+        uses = [{"amount": u["amount"], "verified": u["verified"]} for u in usess.get(ln["id"], [])]
+        flags = M.early_warning(st, plain(ln), plain({"visa_end": ln["visa_end"]}), evs.get(ln["id"], []), hz, inc,
+                                sums.get(ln["application_id"]), uses, th, today())
         if flags:
             out.append({"loan_id": ln["id"], "full_name": ln["full_name"], "is_example": ln["is_example"], "flags": flags})
     return {"loans": out, "decides": False}
@@ -79,9 +92,13 @@ def early_warning(request: Request, user: User = Depends(manager)):
 def concentration(request: Request, user: User = Depends(manager)):
     db = request.app.state.db
     rows = []
-    for ln in _active(db):
-        st = status_of(request, ln)
-        kinds = db.all("SELECT kind, market_value FROM collateral WHERE application_id = %s ORDER BY market_value DESC", (ln["application_id"],)) if ln["application_id"] else []
+    loans = _active(db)
+    sts = statuses_of(request, loans)
+    apps = [ln["application_id"] for ln in loans if ln["application_id"]]
+    cols = group_by(db.all("SELECT application_id, kind, market_value FROM collateral WHERE application_id = ANY(%s) ORDER BY market_value DESC, id", (apps,)), "application_id")
+    for ln in loans:
+        st = sts[ln["id"]]
+        kinds = cols.get(ln["application_id"], [])
         rows.append({"outstanding": st["outstanding"], "sector": ln["sector"], "product": ln["product"],
                      "collateral": kinds[0]["kind"] if kinds else "unsecured"})
     return {"sector": M.concentration(rows, "sector"), "collateral": M.concentration(rows, "collateral"),
@@ -118,9 +135,11 @@ def evergreening(request: Request, user: User = Depends(manager)):
     for e in ev_all:
         by_loan.setdefault(e["loan_id"], []).append(e)
 
+    rcs = rate_changes_for(db, [ln["id"] for ln in loans])
+
     def overdue_at(ln: dict, d: date) -> int:
         evs = [e for e in by_loan.get(ln["id"], []) if e["paid_on"] <= d]
-        return loan_status(ln, rate_changes(db, ln["id"]), evs, rules, d)["overdue_days"]
+        return loan_status(ln, rcs.get(ln["id"], []), evs, rules, d)["overdue_days"]
     verified = {k: [e for e in v if e["event"] == "manager_verified"] for k, v in by_loan.items()}
     return {"flags": M.evergreening(loans, overdue_at, verified, rules.v("policy.early_warning")), "decides": False}
 
@@ -154,14 +173,17 @@ def hazard_exposure(request: Request, user: User = Depends(manager)):
     used here only (rule 6)."""
     db = request.app.state.db
     out = []
-    for ln in _active(db):
-        if not ln["district"]:
-            continue
-        hz = db.all("SELECT hazard, level, months FROM hazard_entry WHERE lower(district) = lower(%s)", (ln["district"],))
-        if not hz:
-            continue
-        season = sorted({m for r in db.all("SELECT seasonal_months FROM income WHERE application_id = %s", (ln["application_id"],)) for m in (r["seasonal_months"] or [])})
-        st = status_of(request, ln)
+    hzs = group_by(db.all("SELECT lower(district) AS d, hazard, level, months FROM hazard_entry ORDER BY id"), "d")
+    loans = [ln for ln in _active(db) if ln["district"] and ln["district"].lower() in hzs]
+    if not loans:
+        return out
+    sts = statuses_of(request, loans)
+    apps = [ln["application_id"] for ln in loans if ln["application_id"]]
+    seas = group_by(db.all("SELECT application_id, seasonal_months FROM income WHERE application_id = ANY(%s)", (apps,)), "application_id")
+    for ln in loans:
+        hz = [{k: h[k] for k in ("hazard", "level", "months")} for h in hzs[ln["district"].lower()]]
+        season = sorted({m for r in seas.get(ln["application_id"], []) for m in (r["seasonal_months"] or [])})
+        st = sts[ln["id"]]
         out.append({"loan_id": ln["id"], "full_name": ln["full_name"], "district": ln["district"], "outstanding": st["outstanding"],
                     "hazards": hz, "seasonal_income_months": season,
                     "overlap": sorted(set(season) & {m for h in hz for m in h["months"]}), "decides": False})

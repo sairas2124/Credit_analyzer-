@@ -46,6 +46,20 @@ def rate_changes(db: Database, loan_id: int) -> list[RateChange]:
             for r in db.all("SELECT effective_date, new_rate_pct, new_instalment FROM rate_change WHERE loan_id = %s ORDER BY effective_date, id", (loan_id,))]
 
 
+def rate_changes_for(db: Database, loan_ids: list[int]) -> dict[int, list[RateChange]]:
+    out: dict[int, list[RateChange]] = {}
+    for r in db.all("SELECT loan_id, effective_date, new_rate_pct, new_instalment FROM rate_change WHERE loan_id = ANY(%s) ORDER BY effective_date, id", (loan_ids,)):
+        out.setdefault(r["loan_id"], []).append(RateChange(r["effective_date"], float(r["new_rate_pct"]), float(r["new_instalment"])))
+    return out
+
+
+def group_by(rows: list[dict], key: str) -> dict:
+    out: dict = {}
+    for r in rows:
+        out.setdefault(r[key], []).append(r)
+    return out
+
+
 def latest_decision(db: Database, app_id: int) -> dict | None:
     """The outcome in force: the last decision, unless a later override or referral resolution changed it."""
     rows = db.all("SELECT seq, event, outcome, ts, actor, rationale FROM decision_log WHERE application_id = %s AND event IN ('decision', 'override', 'referral_resolved') ORDER BY seq", (app_id,))

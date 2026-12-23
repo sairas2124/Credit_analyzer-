@@ -33,9 +33,9 @@ Evidence: `reports/nepal/test_log.txt` (API, rule and role tests), `reports/nepa
 - [x] This plan; `docs/nepal/BLOCKED.md`
 
 ### 1. Database and auth
-- [~] Postgres schema `kista` with migrations: done and tested on local Postgres 15; **not run on Neon** (no `DATABASE_URL` in `.env`; BLOCKED #1)
+- [x] Postgres schema `kista` with migrations: running on Neon since 2026-12-23 (BLOCKED #1); the tests use local Postgres
 - [x] `DATABASE_URL` read from `.env`, never printed, logged or committed (`kista/db.py`, `Database.__repr__` hides it)
-- [~] Better Auth JWT verification (EdDSA, JWKS): tested with the self-hosted Better Auth server; **Neon Auth not tested** (BLOCKED #2)
+- [~] Better Auth JWT verification (EdDSA, JWKS): tested with the self-hosted Better Auth server, whose users are stored on Neon; **Neon Auth itself is not used or tested** (BLOCKED #2)
 - [x] Roles `manager` and `borrower` in `kista.app_user`, enforced in the API (role tests)
 - [x] Borrower sees only their own loans (404 for others; API and browser tests)
 - [x] Consent recorded before any borrower data (`borrower.consent_id` NOT NULL; API refuses otherwise)

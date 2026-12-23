@@ -18,6 +18,7 @@ def main(argv: list[str]) -> None:
     with db.conn() as c:
         c.execute("INSERT INTO app_user (id, role, display_name) VALUES (%s, %s, %s) ON CONFLICT (id) DO UPDATE SET role = EXCLUDED.role, display_name = EXCLUDED.display_name",
                   (argv[1], argv[2], argv[3]))
+    db.close()
     print(f"granted role {argv[2]}")
 
 

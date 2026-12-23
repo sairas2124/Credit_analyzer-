@@ -50,6 +50,9 @@ make kista-example
 #    To link a borrower login to the first example borrower:
 #    . kista/env.sh && .venv/bin/python -m kista.example_data --link-borrower-email <their email>
 ```
+`kista/env.sh` reads `.env` as plain `KEY=value` lines. It never runs `.env` as a script, so a Neon URL
+containing `&` is safe. Variables already set in your shell take precedence over `.env`.
+
 Better Auth encrypts its signing key with `BETTER_AUTH_SECRET`. If you change the secret, clear
 the old key so a new one is made: `psql -d kistasathi_dev -c 'delete from kista_auth.jwks'`.
 

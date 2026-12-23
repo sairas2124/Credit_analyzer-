@@ -9,6 +9,8 @@ from typing import Any, Iterator
 
 import psycopg
 from psycopg.rows import dict_row
+from psycopg_pool import ConnectionPool
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATIONS = Path(__file__).parent / "migrations"
@@ -34,17 +36,46 @@ def database_url() -> str | None:
 class Database:
     def __init__(self, url: str) -> None:
         self._url = url
+        self._pool: ConnectionPool | None = None
+        self._returned_at: dict[int, float] = {}
 
     def __repr__(self) -> str:                       # never show the URL
         return "Database(<DATABASE_URL hidden>)"
 
+    IDLE_CHECK_SECONDS = 30.0
+
+    def _get_pool(self) -> ConnectionPool:
+        """Connections are reused: over the internet (Neon) a new TLS connection costs several
+        round trips. Single statements run in autocommit (one round trip each); `conn()` wraps
+        multi-statement work in one transaction. A connection that sat idle is tested before use,
+        because Neon drops connections when its compute scales to zero."""
+        if self._pool is None:
+            self._pool = ConnectionPool(self._url, min_size=1, max_size=int(os.environ.get("KISTA_DB_POOL_MAX", "8")),
+                                        kwargs={"row_factory": dict_row, "options": "-c search_path=kista", "autocommit": True},
+                                        check=self._check, reset=self._returned, max_idle=240, open=True, name="kista")
+        return self._pool
+
+    def _returned(self, c: psycopg.Connection) -> None:
+        self._returned_at[id(c)] = time.monotonic()
+
+    def _check(self, c: psycopg.Connection) -> None:
+        last = self._returned_at.get(id(c))
+        if last is None or time.monotonic() - last > self.IDLE_CHECK_SECONDS:
+            ConnectionPool.check_connection(c)
+
     @contextmanager
     def conn(self) -> Iterator[psycopg.Connection]:
-        with psycopg.connect(self._url, row_factory=dict_row, options="-c search_path=kista") as c:
+        """One transaction: committed on success, rolled back on error."""
+        with self._get_pool().connection() as c, c.transaction():
             yield c
 
+    def close(self) -> None:
+        if self._pool is not None:
+            self._pool.close()
+            self._pool = None
+
     def all(self, sql: str, args: Any = None) -> list[dict]:
-        with self.conn() as c:
+        with self._get_pool().connection() as c:     # one statement, autocommit
             return list(c.execute(sql, args))
 
     def one(self, sql: str, args: Any = None) -> dict | None:
@@ -70,4 +101,6 @@ if __name__ == "__main__":                            # python -m kista.db  -> a
     url = database_url()
     if not url:
         raise SystemExit("DATABASE_URL is not set (put it in .env). Nothing was changed.")
-    print("applied:", Database(url).migrate() or "nothing new")
+    d = Database(url)
+    print("applied:", d.migrate() or "nothing new")
+    d.close()

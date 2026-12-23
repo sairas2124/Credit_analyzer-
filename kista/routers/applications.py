@@ -149,13 +149,15 @@ def create_application(request: Request, body: ApplicationIn, user: User = Depen
 @router.get("/applications")
 def list_applications(request: Request, user: User = Depends(manager)):
     db = request.app.state.db
-    rows = plain(db.all("""SELECT a.id, a.borrower_id, b.full_name, a.product, a.amount, a.term_months, a.application_date, a.is_example, b.district
-                           FROM application a JOIN borrower b ON b.id = a.borrower_id ORDER BY a.id DESC"""))
+    rows = plain(db.all("""SELECT a.id, a.borrower_id, b.full_name, a.product, a.amount, a.term_months, a.application_date, a.is_example, b.district,
+                                  d.outcome, l.id AS loan_id
+                           FROM application a JOIN borrower b ON b.id = a.borrower_id
+                           LEFT JOIN LATERAL (SELECT outcome FROM decision_log WHERE application_id = a.id
+                                              AND event IN ('decision', 'override', 'referral_resolved') ORDER BY seq DESC LIMIT 1) d ON true
+                           LEFT JOIN LATERAL (SELECT id FROM loan WHERE application_id = a.id ORDER BY id LIMIT 1) l ON true
+                           ORDER BY a.id DESC"""))
     for r in rows:
         r["application_date_bs"] = to_bs(r["application_date"])
-        d = latest_decision(db, r["id"])
-        r["outcome"] = d["outcome"] if d else None
-        r["loan_id"] = (db.one("SELECT id FROM loan WHERE application_id = %s", (r["id"],)) or {}).get("id")
     return rows
 
 

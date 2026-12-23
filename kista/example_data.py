@@ -136,6 +136,7 @@ def main() -> None:
     if not mid:
         raise SystemExit("no manager yet: sign up, then make kista-grant USER_ID=... ROLE=manager NAME=...")
     print("example data created (all labelled example):", run(mid, a.link_borrower_email))
+    db.close()
 
 
 if __name__ == "__main__":

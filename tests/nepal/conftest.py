@@ -42,7 +42,8 @@ def db():
         c.execute("DROP SCHEMA IF EXISTS kista CASCADE")
     d = Database(TEST_URL)
     d.migrate()
-    return d
+    yield d
+    d.close()
 
 
 @pytest.fixture()
